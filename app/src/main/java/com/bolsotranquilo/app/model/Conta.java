@@ -6,6 +6,7 @@ import java.util.List;
 import com.bolsotranquilo.app.model.enums.TipoConta;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -51,6 +52,6 @@ public class Conta {
     @Column(name = "dia_fechamento")
     private Integer diaFechamento;
 
-    @OneToMany(mappedBy = "conta")
+    @OneToMany(mappedBy = "conta", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private List<Transacao> transacoes = new ArrayList<>();
 }

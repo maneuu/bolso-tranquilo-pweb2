@@ -6,6 +6,7 @@ import java.util.List;
 import com.bolsotranquilo.app.model.enums.Papel;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -46,6 +47,6 @@ public class Correntista {
     @Column(name = "papel", length = 20)
     private Papel papel;
 
-    @OneToMany(mappedBy = "correntista")
+    @OneToMany(mappedBy = "correntista", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private List<Conta> contas = new ArrayList<>();
 }

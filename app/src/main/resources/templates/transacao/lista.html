@@ -55,6 +55,7 @@
                     <th class="border border-slate-400 px-3 py-2 font-semibold">Categoria</th>
                     <th class="border border-slate-400 px-3 py-2 font-semibold">Tipo</th>
                     <th class="border border-slate-400 px-3 py-2 text-right font-semibold">Valor</th>
+                    <th class="border border-slate-400 px-3 py-2"></th>
                 </tr>
             </thead>
             <tbody>
@@ -71,9 +72,18 @@
                         th:text="${t.movimento.name() == 'CREDITO'} ? 'Entrada' : 'Saída'"></td>
                     <td class="whitespace-nowrap border border-slate-300 px-3 py-2 text-right"
                         th:text="${t.movimento.name() == 'CREDITO' ? '+ ' : '- '} + ${#numbers.formatCurrency(t.valor)}"></td>
+                    <td class="border border-slate-300 px-3 py-2 text-right" onclick="event.stopPropagation()">
+                        <form th:action="@{/transacoes/{id}/excluir(id=${t.id})}" method="post"
+                              onsubmit="return confirm('Tem certeza que deseja excluir esta transação?');">
+                            <button type="submit" class="inline-flex items-center text-red-700 hover:text-red-900"
+                                    title="Excluir transação" aria-label="Excluir transação">
+                                <i data-lucide="trash-2" class="h-4 w-4" aria-hidden="true"></i>
+                            </button>
+                        </form>
+                    </td>
                 </tr>
                 <tr th:if="${transacoes.isEmpty()}">
-                    <td colspan="5" class="border border-slate-300 px-3 py-6 text-center text-slate-500">Nenhuma transação registrada.</td>
+                    <td colspan="6" class="border border-slate-300 px-3 py-6 text-center text-slate-500">Nenhuma transação registrada.</td>
                 </tr>
             </tbody>
             </table>

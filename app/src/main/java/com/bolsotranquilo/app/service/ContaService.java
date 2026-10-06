@@ -37,4 +37,8 @@ public class ContaService {
         return contaRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Conta não encontrada: " + id));
     }
+
+    public void excluir(Long id) {
+        contaRepository.delete(buscarPorId(id));
+    }
 }

@@ -17,7 +17,9 @@ import com.bolsotranquilo.app.service.CategoriaService;
 import com.bolsotranquilo.app.service.ComentarioService;
 import com.bolsotranquilo.app.service.ContaService;
 import com.bolsotranquilo.app.service.TransacaoService;
+import com.bolsotranquilo.app.model.enums.Papel;
 
+import jakarta.servlet.http.HttpSession;
 @Controller
 public class TransacaoController {
 
@@ -99,5 +101,24 @@ public class TransacaoController {
         Transacao atualizada = transacaoService.editar(id, categoriaId, transacao);
         redirectAttributes.addFlashAttribute("sucesso", "Transação atualizada com sucesso.");
         return "redirect:/contas/" + atualizada.getConta().getId() + "/transacoes";
+    }
+
+    @PostMapping("/transacoes/{id}/excluir")
+    public String excluir(@PathVariable Long id,
+                          RedirectAttributes redirectAttributes,
+                          HttpSession session) {
+        Transacao transacao = transacaoService.buscarPorId(id);
+        if (!podeAcessar(transacao.getConta().getCorrentista().getId(), session)) {
+            return "redirect:/";
+        }
+        Long contaId = transacao.getConta().getId();
+        transacaoService.excluir(id);
+        redirectAttributes.addFlashAttribute("sucesso", "Transação excluída com sucesso.");
+        return "redirect:/contas/" + contaId + "/transacoes";
+    }
+
+    private boolean podeAcessar(Long correntistaId, HttpSession session) {
+        return Papel.ADMINISTRADOR.equals(session.getAttribute("papel"))
+                || correntistaId.equals(session.getAttribute("correntistaId"));
     }
 }

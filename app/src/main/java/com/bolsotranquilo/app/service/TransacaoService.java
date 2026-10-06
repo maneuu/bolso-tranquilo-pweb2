@@ -78,4 +78,8 @@ public class TransacaoService {
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
+    public void excluir(Long id) {
+        transacaoRepository.delete(buscarPorId(id));
+    }
+
 }

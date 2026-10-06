@@ -62,6 +62,22 @@ public class ContaController {
         return "redirect:/correntistas/" + correntistaId + "/contas";
     }
 
+    @PostMapping("/{contaId}/excluir")
+    public String excluir(@PathVariable Long correntistaId,
+                          @PathVariable Long contaId,
+                          RedirectAttributes redirectAttributes,
+                          HttpSession session) {
+        if (!podeAcessar(correntistaId, session)) {
+            return minhasContas(session);
+        }
+        if (!contaService.buscarPorId(contaId).getCorrentista().getId().equals(correntistaId)) {
+            return minhasContas(session);
+        }
+        contaService.excluir(contaId);
+        redirectAttributes.addFlashAttribute("sucesso", "Conta excluída com sucesso.");
+        return "redirect:/correntistas/" + correntistaId + "/contas";
+    }
+
     // Admin vê contas de qualquer um; correntista só as próprias
     private boolean podeAcessar(Long correntistaId, HttpSession session) {
         return Papel.ADMINISTRADOR.equals(session.getAttribute("papel"))

@@ -37,4 +37,8 @@ public class CorrentistaService {
         correntista.setBloqueado(bloqueado);
         correntistaRepository.save(correntista);
     }
+
+    public void excluir(Long id) {
+        correntistaRepository.delete(buscarPorId(id));
+    }
 }

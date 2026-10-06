@@ -38,6 +38,15 @@
                             <i data-lucide="receipt-text" class="h-4 w-4" aria-hidden="true"></i>
                             Ver extrato
                         </a>
+                        <form th:action="@{/correntistas/{correntistaId}/contas/{contaId}/excluir(correntistaId=${correntistaId},contaId=${conta.id})}"
+                              method="post" class="ml-3 inline"
+                              onsubmit="return confirm('Tem certeza que deseja excluir esta conta e todas as suas transações?');">
+                            <button type="submit" class="inline-flex items-center gap-1 text-red-700 hover:underline"
+                                    title="Excluir conta" aria-label="Excluir conta">
+                                <i data-lucide="trash-2" class="h-4 w-4" aria-hidden="true"></i>
+                                Excluir
+                            </button>
+                        </form>
                     </td>
                 </tr>
                 <tr th:if="${contas.isEmpty()}">

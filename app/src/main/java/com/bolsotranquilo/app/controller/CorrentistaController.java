@@ -80,6 +80,18 @@ public class CorrentistaController {
         return alterarBloqueio(id, false, "Correntista desbloqueado com sucesso.", redirectAttributes, session);
     }
 
+    @PostMapping("/{id}/excluir")
+    public String excluir(@PathVariable Long id,
+                          RedirectAttributes redirectAttributes,
+                          HttpSession session) {
+        if (!isAdministrador(session)) {
+            return minhasContas(session);
+        }
+        correntistaService.excluir(id);
+        redirectAttributes.addFlashAttribute("sucesso", "Correntista excluído com sucesso.");
+        return "redirect:/correntistas";
+    }
+
     private String alterarBloqueio(Long id, boolean bloqueado, String mensagem,
                                    RedirectAttributes redirectAttributes, HttpSession session) {
         if (!isAdministrador(session)) {
