@@ -9,6 +9,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -34,5 +36,7 @@ public class Comentario {
     private Transacao transacao;
 
     @Column(columnDefinition = "TEXT", nullable = false)
+    @NotBlank(message = "Digite um comentário.")
+    @Size(max = 500, message = "O comentário deve ter no máximo 500 caracteres.")
     private String texto;
 }

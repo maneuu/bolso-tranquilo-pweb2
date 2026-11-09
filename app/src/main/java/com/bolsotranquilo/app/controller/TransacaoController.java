@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.validation.BindingResult;
 
 import com.bolsotranquilo.app.model.Transacao;
 import com.bolsotranquilo.app.model.enums.Movimento;
@@ -20,6 +21,7 @@ import com.bolsotranquilo.app.service.TransacaoService;
 import com.bolsotranquilo.app.model.enums.Papel;
 
 import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
 @Controller
 public class TransacaoController {
 
@@ -74,8 +76,14 @@ public class TransacaoController {
     @PostMapping("/contas/{contaId}/transacoes")
     public String salvar(@PathVariable Long contaId,
                           @RequestParam Long categoriaId,
-                          @ModelAttribute Transacao transacao,
+                          @Valid @ModelAttribute Transacao transacao,
+                          BindingResult bindingResult,
+                          Model model,
                           RedirectAttributes redirectAttributes) {
+        if (bindingResult.hasErrors()) {
+            prepararFormulario(model, transacao, contaId);
+            return "transacao/form";
+        }
         transacaoService.criar(contaId, categoriaId, transacao);
         redirectAttributes.addFlashAttribute("sucesso", "Transação criada com sucesso.");
         return "redirect:/contas/" + contaId + "/transacoes";
@@ -96,8 +104,16 @@ public class TransacaoController {
     @PostMapping("/transacoes/{id}")
     public String atualizar(@PathVariable Long id,
                              @RequestParam Long categoriaId,
-                             @ModelAttribute Transacao transacao,
+                             @Valid @ModelAttribute Transacao transacao,
+                             BindingResult bindingResult,
+                             Model model,
                              RedirectAttributes redirectAttributes) {
+        if (bindingResult.hasErrors()) {
+            Transacao existente = transacaoService.buscarPorId(id);
+            model.addAttribute("transacao", transacao);
+            prepararFormulario(model, transacao, existente.getConta().getId());
+            return "transacao/form";
+        }
         Transacao atualizada = transacaoService.editar(id, categoriaId, transacao);
         redirectAttributes.addFlashAttribute("sucesso", "Transação atualizada com sucesso.");
         return "redirect:/contas/" + atualizada.getConta().getId() + "/transacoes";
@@ -120,5 +136,15 @@ public class TransacaoController {
     private boolean podeAcessar(Long correntistaId, HttpSession session) {
         return Papel.ADMINISTRADOR.equals(session.getAttribute("papel"))
                 || correntistaId.equals(session.getAttribute("correntistaId"));
+    }
+
+    private void prepararFormulario(Model model, Transacao transacao, Long contaId) {
+        model.addAttribute("conta", contaService.buscarPorId(contaId));
+        model.addAttribute("contaId", contaId);
+        model.addAttribute("categorias", categoriaService.listarAtivas());
+        model.addAttribute("movimentos", Movimento.values());
+        if (transacao.getId() != null) {
+            model.addAttribute("comentarios", comentarioService.buscarPorTransacao(transacao.getId()));
+        }
     }
 }

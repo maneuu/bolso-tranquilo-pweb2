@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.validation.BindingResult;
 
 import com.bolsotranquilo.app.model.Conta;
 import com.bolsotranquilo.app.model.enums.Papel;
@@ -15,6 +16,7 @@ import com.bolsotranquilo.app.model.enums.TipoConta;
 import com.bolsotranquilo.app.service.ContaService;
 
 import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
 
 @Controller
 @RequestMapping("/correntistas/{correntistaId}/contas")
@@ -51,11 +53,18 @@ public class ContaController {
     // UC01 - Correntista cadastra conta
     @PostMapping
     public String salvar(@PathVariable Long correntistaId,
-                          @ModelAttribute Conta conta,
+                          @Valid @ModelAttribute Conta conta,
+                          BindingResult bindingResult,
+                          Model model,
                           RedirectAttributes redirectAttributes,
                           HttpSession session) {
         if (!podeAcessar(correntistaId, session)) {
             return minhasContas(session);
+        }
+        if (bindingResult.hasErrors()) {
+            model.addAttribute("tipos", TipoConta.values());
+            model.addAttribute("correntistaId", correntistaId);
+            return "conta/form";
         }
         contaService.cadastrar(correntistaId, conta);
         redirectAttributes.addFlashAttribute("sucesso", "Conta cadastrada com sucesso.");

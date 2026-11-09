@@ -42,8 +42,13 @@ public class ComentarioController {
     public String editar(@PathVariable Long comentarioId,
                           @RequestParam String texto,
                           RedirectAttributes redirectAttributes) {
-        Comentario comentario = comentarioService.editar(comentarioId, texto);
-        redirectAttributes.addFlashAttribute("sucesso", "Comentário atualizado.");
+        Comentario comentario = comentarioService.buscarPorId(comentarioId);
+        try {
+            comentarioService.editar(comentarioId, texto);
+            redirectAttributes.addFlashAttribute("sucesso", "Comentário atualizado.");
+        } catch (IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute("erro", e.getMessage());
+        }
         return "redirect:/contas/" + comentario.getTransacao().getConta().getId() + "/transacoes";
     }
 

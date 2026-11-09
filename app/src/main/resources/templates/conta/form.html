@@ -7,17 +7,20 @@
 
     <form th:action="@{/correntistas/{id}/contas(id=${correntistaId})}" th:object="${conta}" method="post"
           class="bg-slate-50 border border-slate-400 p-6 space-y-4">
+        <div th:if="${#fields.hasGlobalErrors()}" class="text-sm text-red-600" th:each="erro : ${#fields.globalErrors()}" th:text="${erro}"></div>
 
         <div>
             <label class="block text-sm font-medium text-slate-700 mb-1">Número</label>
             <input type="text" th:field="*{numero}"
                    class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400">
+            <p class="text-sm text-red-600" th:errors="*{numero}"></p>
         </div>
 
         <div>
             <label class="block text-sm font-medium text-slate-700 mb-1">Descrição</label>
             <input type="text" th:field="*{descricao}"
                    class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400">
+            <p class="text-sm text-red-600" th:errors="*{descricao}"></p>
         </div>
 
         <div>
@@ -26,12 +29,14 @@
                     class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400">
                 <option th:each="t : ${tipos}" th:value="${t}" th:text="${t}"></option>
             </select>
+            <p class="text-sm text-red-600" th:errors="*{tipo}"></p>
         </div>
 
         <div id="campoDiaFechamento">
             <label class="block text-sm font-medium text-slate-700 mb-1">Dia de fechamento</label>
             <input type="number" min="1" max="31" th:field="*{diaFechamento}"
                    class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400">
+            <p class="text-sm text-red-600" th:errors="*{diaFechamento}"></p>
         </div>
 
         <div class="flex gap-3 pt-2">

@@ -18,6 +18,12 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.AssertTrue;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Max;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -42,16 +48,29 @@ public class Conta {
     @JoinColumn(name = "correntista_id", nullable = false)
     private Correntista correntista;
 
+    // Mantém os campos essenciais da conta preenchidos e dentro do limite.
+    @NotBlank(message = "Informe o número da conta.")
+    @Size(max = 30, message = "O número deve ter no máximo 30 caracteres.")
     private String numero;
 
+    @NotBlank(message = "Informe a descrição.")
+    @Size(max = 100, message = "A descrição deve ter no máximo 100 caracteres.")
     private String descricao;
 
+    @NotNull(message = "Selecione o tipo da conta.")
     @Enumerated(EnumType.STRING)
     private TipoConta tipo;
 
     @Column(name = "dia_fechamento")
+    @Min(value = 1, message = "O dia deve ser entre 1 e 31.")
+    @Max(value = 31, message = "O dia deve ser entre 1 e 31.")
     private Integer diaFechamento;
 
     @OneToMany(mappedBy = "conta", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private List<Transacao> transacoes = new ArrayList<>();
+
+    @AssertTrue(message = "Informe o dia de fechamento para contas cartão.")
+    public boolean isDiaFechamentoValido() {
+        return tipo != TipoConta.CARTAO || diaFechamento != null;
+    }
 }

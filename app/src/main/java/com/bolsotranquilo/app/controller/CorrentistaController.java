@@ -8,6 +8,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.validation.BindingResult;
+import jakarta.validation.Valid;
 
 import com.bolsotranquilo.app.model.Correntista;
 import com.bolsotranquilo.app.model.enums.Papel;
@@ -47,11 +49,16 @@ public class CorrentistaController {
 
     // UC21 - Administrador cadastra correntista
     @PostMapping
-    public String salvar(@ModelAttribute Correntista correntista, Model model,
+    public String salvar(@Valid @ModelAttribute Correntista correntista, BindingResult bindingResult,
+                          Model model,
                           RedirectAttributes redirectAttributes,
                           HttpSession session) {
         if (!isAdministrador(session)) {
             return minhasContas(session);
+        }
+        if (bindingResult.hasErrors()) {
+            model.addAttribute("papeis", Papel.values());
+            return "correntista/form";
         }
         try {
             correntistaService.cadastrar(correntista);

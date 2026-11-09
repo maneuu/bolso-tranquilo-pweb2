@@ -13,6 +13,9 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -33,10 +36,13 @@ public class Categoria {
     @ToString.Include
     private Long id;
 
+    @NotBlank(message = "Informe o nome da categoria.")
+    @Size(max = 80, message = "O nome deve ter no máximo 80 caracteres.")
     private String nome;
 
     private boolean ativa;
 
+    @NotNull(message = "Informe a natureza da categoria.")
     @Enumerated(EnumType.STRING)
     private NaturezaCategoria natureza;
 

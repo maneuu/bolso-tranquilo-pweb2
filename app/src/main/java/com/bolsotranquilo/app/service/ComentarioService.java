@@ -20,6 +20,7 @@ public class ComentarioService {
     }
 
     public Comentario adicionar(Long transacaoId, String texto) {
+        validarTexto(texto);
         Transacao transacao = transacaoService.buscarPorId(transacaoId);
 
         Comentario comentario = new Comentario();
@@ -29,6 +30,7 @@ public class ComentarioService {
     }
 
     public Comentario editar(Long comentarioId, String novoTexto) {
+        validarTexto(novoTexto);
         Comentario comentario = buscarPorId(comentarioId);
         comentario.setTexto(novoTexto);
         return comentarioRepository.save(comentario);
@@ -45,5 +47,15 @@ public class ComentarioService {
 
     public List<Comentario> buscarPorTransacao(Long transacaoId) {
         return comentarioRepository.findByTransacaoId(transacaoId);
+    }
+
+    // Valida o parâmetro textual antes de chegar ao banco.
+    private void validarTexto(String texto) {
+        if (texto == null || texto.isBlank()) {
+            throw new IllegalArgumentException("Digite um comentário.");
+        }
+        if (texto.length() > 500) {
+            throw new IllegalArgumentException("O comentário deve ter no máximo 500 caracteres.");
+        }
     }
 }
