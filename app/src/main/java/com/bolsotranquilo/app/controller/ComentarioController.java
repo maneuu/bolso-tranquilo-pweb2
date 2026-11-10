@@ -2,6 +2,7 @@ package com.bolsotranquilo.app.controller;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -10,6 +11,9 @@ import com.bolsotranquilo.app.model.Comentario;
 import com.bolsotranquilo.app.model.Transacao;
 import com.bolsotranquilo.app.service.ComentarioService;
 import com.bolsotranquilo.app.service.TransacaoService;
+import com.bolsotranquilo.app.web.dto.ComentarioDto;
+import jakarta.validation.Valid;
+import org.springframework.validation.BindingResult;
 
 @Controller
 public class ComentarioController {
@@ -25,11 +29,15 @@ public class ComentarioController {
     // UC05 - Correntista adiciona comentário a uma transação
     @PostMapping("/transacoes/{transacaoId}/comentario")
     public String adicionar(@PathVariable Long transacaoId,
-                             @RequestParam String texto,
+                             @Valid @ModelAttribute("comentario") ComentarioDto dto,
+                             BindingResult bindingResult,
                              RedirectAttributes redirectAttributes) {
         Transacao transacao = transacaoService.buscarPorId(transacaoId);
         try {
-            comentarioService.adicionar(transacaoId, texto);
+            if (bindingResult.hasErrors()) {
+                throw new IllegalArgumentException(bindingResult.getFieldError("texto").getDefaultMessage());
+            }
+            comentarioService.adicionar(transacaoId, dto.getTexto());
             redirectAttributes.addFlashAttribute("sucesso", "Comentário adicionado.");
         } catch (IllegalArgumentException e) {
             redirectAttributes.addFlashAttribute("erro", e.getMessage());

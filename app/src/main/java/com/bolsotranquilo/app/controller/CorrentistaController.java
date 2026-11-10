@@ -14,6 +14,7 @@ import jakarta.validation.Valid;
 import com.bolsotranquilo.app.model.Correntista;
 import com.bolsotranquilo.app.model.enums.Papel;
 import com.bolsotranquilo.app.service.CorrentistaService;
+import com.bolsotranquilo.app.web.dto.CorrentistaDto;
 
 import jakarta.servlet.http.HttpSession;
 
@@ -42,14 +43,14 @@ public class CorrentistaController {
         if (!isAdministrador(session)) {
             return minhasContas(session);
         }
-        model.addAttribute("correntista", new Correntista());
+        model.addAttribute("correntista", new CorrentistaDto());
         model.addAttribute("papeis", Papel.values());
         return "correntista/form";
     }
 
     // UC21 - Administrador cadastra correntista
     @PostMapping
-    public String salvar(@Valid @ModelAttribute Correntista correntista, BindingResult bindingResult,
+    public String salvar(@Valid @ModelAttribute("correntista") CorrentistaDto dto, BindingResult bindingResult,
                           Model model,
                           RedirectAttributes redirectAttributes,
                           HttpSession session) {
@@ -61,16 +62,26 @@ public class CorrentistaController {
             return "correntista/form";
         }
         try {
-            correntistaService.cadastrar(correntista);
+            correntistaService.cadastrar(toEntity(dto));
             redirectAttributes.addFlashAttribute("sucesso", "Correntista cadastrado com sucesso.");
             return "redirect:/correntistas";
         } catch (IllegalArgumentException e) {
             // login já existe: volta pro form (não redireciona) pra manter os dados digitados
-            model.addAttribute("correntista", correntista);
+            model.addAttribute("correntista", dto);
             model.addAttribute("papeis", Papel.values());
             model.addAttribute("erro", e.getMessage());
             return "correntista/form";
         }
+
+    }
+
+    private Correntista toEntity(CorrentistaDto dto) {
+        Correntista correntista = new Correntista();
+        correntista.setNome(dto.getNome());
+        correntista.setLogin(dto.getLogin());
+        correntista.setSenha(dto.getSenha());
+        correntista.setPapel(dto.getPapel());
+        return correntista;
     }
 
     @PostMapping("/{id}/bloquear")

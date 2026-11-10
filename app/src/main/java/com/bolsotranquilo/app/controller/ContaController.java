@@ -14,6 +14,7 @@ import com.bolsotranquilo.app.model.Conta;
 import com.bolsotranquilo.app.model.enums.Papel;
 import com.bolsotranquilo.app.model.enums.TipoConta;
 import com.bolsotranquilo.app.service.ContaService;
+import com.bolsotranquilo.app.web.dto.ContaDto;
 
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
@@ -44,7 +45,7 @@ public class ContaController {
         if (!podeAcessar(correntistaId, session)) {
             return minhasContas(session);
         }
-        model.addAttribute("conta", new Conta());
+        model.addAttribute("conta", new ContaDto());
         model.addAttribute("tipos", TipoConta.values());
         model.addAttribute("correntistaId", correntistaId);
         return "conta/form";
@@ -53,7 +54,7 @@ public class ContaController {
     // UC01 - Correntista cadastra conta
     @PostMapping
     public String salvar(@PathVariable Long correntistaId,
-                          @Valid @ModelAttribute Conta conta,
+                          @Valid @ModelAttribute("conta") ContaDto dto,
                           BindingResult bindingResult,
                           Model model,
                           RedirectAttributes redirectAttributes,
@@ -66,9 +67,18 @@ public class ContaController {
             model.addAttribute("correntistaId", correntistaId);
             return "conta/form";
         }
-        contaService.cadastrar(correntistaId, conta);
+        contaService.cadastrar(correntistaId, toEntity(dto));
         redirectAttributes.addFlashAttribute("sucesso", "Conta cadastrada com sucesso.");
         return "redirect:/correntistas/" + correntistaId + "/contas";
+    }
+
+    private Conta toEntity(ContaDto dto) {
+        Conta conta = new Conta();
+        conta.setNumero(dto.getNumero());
+        conta.setDescricao(dto.getDescricao());
+        conta.setTipo(dto.getTipo());
+        conta.setDiaFechamento(dto.getDiaFechamento());
+        return conta;
     }
 
     @PostMapping("/{contaId}/excluir")

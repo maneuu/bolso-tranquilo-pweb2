@@ -19,6 +19,8 @@ import com.bolsotranquilo.app.service.ComentarioService;
 import com.bolsotranquilo.app.service.ContaService;
 import com.bolsotranquilo.app.service.TransacaoService;
 import com.bolsotranquilo.app.model.enums.Papel;
+import com.bolsotranquilo.app.web.dto.TransacaoDto;
+import com.bolsotranquilo.app.web.dto.ComentarioDto;
 
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
@@ -56,11 +58,12 @@ public class TransacaoController {
 
     @GetMapping("/contas/{contaId}/transacoes/novo")
     public String novo(@PathVariable Long contaId, Model model) {
-        model.addAttribute("transacao", new Transacao());
+        model.addAttribute("transacao", new TransacaoDto());
         model.addAttribute("conta", contaService.buscarPorId(contaId));
         model.addAttribute("contaId", contaId);
         model.addAttribute("categorias", categoriaService.listarAtivas());
         model.addAttribute("movimentos", Movimento.values());
+        model.addAttribute("comentario", new ComentarioDto());
         return "transacao/form";
     }
 
@@ -69,22 +72,22 @@ public class TransacaoController {
         Transacao transacao = transacaoService.buscarPorId(id);
         model.addAttribute("transacao", transacao);
         model.addAttribute("comentarios", comentarioService.buscarPorTransacao(id));
+        model.addAttribute("comentario", new ComentarioDto());
         return "transacao/detalhes";
     }
 
     // UC03 - Correntista cria transação para conta
     @PostMapping("/contas/{contaId}/transacoes")
     public String salvar(@PathVariable Long contaId,
-                          @RequestParam Long categoriaId,
-                          @Valid @ModelAttribute Transacao transacao,
+                          @Valid @ModelAttribute("transacao") TransacaoDto dto,
                           BindingResult bindingResult,
                           Model model,
                           RedirectAttributes redirectAttributes) {
         if (bindingResult.hasErrors()) {
-            prepararFormulario(model, transacao, contaId);
+            prepararFormulario(model, dto, contaId);
             return "transacao/form";
         }
-        transacaoService.criar(contaId, categoriaId, transacao);
+        transacaoService.criar(contaId, dto.getCategoriaId(), toEntity(dto));
         redirectAttributes.addFlashAttribute("sucesso", "Transação criada com sucesso.");
         return "redirect:/contas/" + contaId + "/transacoes";
     }
@@ -92,29 +95,30 @@ public class TransacaoController {
     @GetMapping("/transacoes/{id}/editar")
     public String editar(@PathVariable Long id, Model model) {
         Transacao transacao = transacaoService.buscarPorId(id);
-        model.addAttribute("transacao", transacao);
+        model.addAttribute("transacao", toDto(transacao));
         model.addAttribute("contaId", transacao.getConta().getId());
         model.addAttribute("categorias", categoriaService.listarAtivas());
         model.addAttribute("movimentos", Movimento.values());
         model.addAttribute("comentarios", comentarioService.buscarPorTransacao(id));
+        model.addAttribute("comentario", new ComentarioDto());
         return "transacao/form";
     }
 
     // UC04 - Correntista edita transação existente
     @PostMapping("/transacoes/{id}")
     public String atualizar(@PathVariable Long id,
-                             @RequestParam Long categoriaId,
-                             @Valid @ModelAttribute Transacao transacao,
+                             @Valid @ModelAttribute("transacao") TransacaoDto dto,
                              BindingResult bindingResult,
                              Model model,
                              RedirectAttributes redirectAttributes) {
         if (bindingResult.hasErrors()) {
             Transacao existente = transacaoService.buscarPorId(id);
-            model.addAttribute("transacao", transacao);
-            prepararFormulario(model, transacao, existente.getConta().getId());
+            dto.setId(id);
+            model.addAttribute("transacao", dto);
+            prepararFormulario(model, dto, existente.getConta().getId());
             return "transacao/form";
         }
-        Transacao atualizada = transacaoService.editar(id, categoriaId, transacao);
+        Transacao atualizada = transacaoService.editar(id, dto.getCategoriaId(), toEntity(dto));
         redirectAttributes.addFlashAttribute("sucesso", "Transação atualizada com sucesso.");
         return "redirect:/contas/" + atualizada.getConta().getId() + "/transacoes";
     }
@@ -138,13 +142,35 @@ public class TransacaoController {
                 || correntistaId.equals(session.getAttribute("correntistaId"));
     }
 
-    private void prepararFormulario(Model model, Transacao transacao, Long contaId) {
+    private void prepararFormulario(Model model, TransacaoDto dto, Long contaId) {
         model.addAttribute("conta", contaService.buscarPorId(contaId));
         model.addAttribute("contaId", contaId);
         model.addAttribute("categorias", categoriaService.listarAtivas());
         model.addAttribute("movimentos", Movimento.values());
-        if (transacao.getId() != null) {
-            model.addAttribute("comentarios", comentarioService.buscarPorTransacao(transacao.getId()));
+        model.addAttribute("comentario", new ComentarioDto());
+        if (dto.getId() != null) {
+            model.addAttribute("comentarios", comentarioService.buscarPorTransacao(dto.getId()));
         }
+    }
+
+    private Transacao toEntity(TransacaoDto dto) {
+        Transacao transacao = new Transacao();
+        transacao.setId(dto.getId());
+        transacao.setData(dto.getData());
+        transacao.setDescricao(dto.getDescricao());
+        transacao.setValor(dto.getValor());
+        transacao.setMovimento(dto.getMovimento());
+        return transacao;
+    }
+
+    private TransacaoDto toDto(Transacao transacao) {
+        TransacaoDto dto = new TransacaoDto();
+        dto.setId(transacao.getId());
+        dto.setData(transacao.getData());
+        dto.setDescricao(transacao.getDescricao());
+        dto.setValor(transacao.getValor());
+        dto.setMovimento(transacao.getMovimento());
+        dto.setCategoriaId(transacao.getCategoria().getId());
+        return dto;
     }
 }
