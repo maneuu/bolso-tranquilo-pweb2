@@ -6,6 +6,7 @@ import java.util.NoSuchElementException;
 import org.springframework.stereotype.Service;
 
 import com.bolsotranquilo.app.model.Correntista;
+import com.bolsotranquilo.app.model.enums.Papel;
 import com.bolsotranquilo.app.repository.CorrentistaRepository;
 
 @Service
@@ -35,6 +36,9 @@ public class CorrentistaService {
 
     public void alterarBloqueio(Long id, boolean bloqueado) {
         Correntista correntista = buscarPorId(id);
+        if (correntista.getPapel() != Papel.CORRENTISTA) {
+            throw new IllegalArgumentException("Somente correntistas podem ser bloqueados.");
+        }
         correntista.setBloqueado(bloqueado);
         correntistaRepository.save(correntista);
     }

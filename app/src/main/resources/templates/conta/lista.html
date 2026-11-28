@@ -38,6 +38,10 @@
                             <i data-lucide="receipt-text" class="h-4 w-4" aria-hidden="true"></i>
                             Ver extrato
                         </a>
+                        <a th:href="@{/contas/{id}/orcamento(id=${conta.id})}" class="ml-3 inline-flex items-center gap-1 text-slate-700 hover:underline">
+                            <i data-lucide="chart-no-axes-column-increasing" class="h-4 w-4" aria-hidden="true"></i>
+                            Orçamento anual
+                        </a>
                         <form th:action="@{/correntistas/{correntistaId}/contas/{contaId}/excluir(correntistaId=${correntistaId},contaId=${conta.id})}"
                               method="post" class="ml-3 inline"
                               onsubmit="return confirm('Tem certeza que deseja excluir esta conta e todas as suas transações?');">

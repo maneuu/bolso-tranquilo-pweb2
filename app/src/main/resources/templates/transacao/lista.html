@@ -8,11 +8,17 @@
             <h1 class="text-xl font-semibold text-slate-900" th:text="'Extrato - ' + ${conta.descricao}"></h1>
             <p class="mt-1 text-sm text-slate-600" th:text="'Conta: ' + ${conta.numero}"></p>
         </div>
-        <a th:href="@{/contas/{id}/transacoes/novo(id=${conta.id})}"
-           class="inline-flex items-center justify-center gap-2 border border-slate-500 bg-slate-100 px-3 py-2 text-sm text-slate-800 hover:bg-slate-200">
-            <i data-lucide="plus" class="h-4 w-4" aria-hidden="true"></i>
-            Nova transação
-        </a>
+        <div class="flex flex-wrap gap-2">
+            <a th:href="@{/contas/{id}/orcamento(id=${conta.id})}"
+               class="inline-flex items-center justify-center gap-2 border border-slate-500 bg-slate-100 px-3 py-2 text-sm text-slate-800 hover:bg-slate-200">
+                Orçamento anual
+            </a>
+            <a th:href="@{/contas/{id}/transacoes/novo(id=${conta.id})}"
+               class="inline-flex items-center justify-center gap-2 border border-slate-500 bg-slate-100 px-3 py-2 text-sm text-slate-800 hover:bg-slate-200">
+                <i data-lucide="plus" class="h-4 w-4" aria-hidden="true"></i>
+                Nova transação
+            </a>
+        </div>
     </div>
 
     <form method="get" th:action="@{/contas/{id}/transacoes(id=${conta.id})}"
@@ -55,6 +61,7 @@
                     <th class="border border-slate-400 px-3 py-2 font-semibold">Categoria</th>
                     <th class="border border-slate-400 px-3 py-2 font-semibold">Tipo</th>
                     <th class="border border-slate-400 px-3 py-2 text-right font-semibold">Valor</th>
+                    <th class="border border-slate-400 px-3 py-2 font-semibold">Comentário</th>
                     <th class="border border-slate-400 px-3 py-2"></th>
                 </tr>
             </thead>
@@ -72,6 +79,12 @@
                         th:text="${t.movimento.name() == 'CREDITO'} ? 'Entrada' : 'Saída'"></td>
                     <td class="whitespace-nowrap border border-slate-300 px-3 py-2 text-right"
                         th:text="${t.movimento.name() == 'CREDITO' ? '+ ' : '- '} + ${#numbers.formatCurrency(t.valor)}"></td>
+                    <td class="border border-slate-300 px-3 py-2" onclick="event.stopPropagation()">
+                        <a th:if="${!t.comentarios.isEmpty()}"
+                           th:href="@{/transacoes/{id}(id=${t.id})}"
+                           class="font-medium text-blue-700 underline">Ver comentário</a>
+                        <span th:unless="${!t.comentarios.isEmpty()}" class="text-slate-400">—</span>
+                    </td>
                     <td class="border border-slate-300 px-3 py-2 text-right" onclick="event.stopPropagation()">
                         <form th:action="@{/transacoes/{id}/excluir(id=${t.id})}" method="post"
                               onsubmit="return confirm('Tem certeza que deseja excluir esta transação?');">
@@ -83,7 +96,7 @@
                     </td>
                 </tr>
                 <tr th:if="${transacoes.isEmpty()}">
-                    <td colspan="6" class="border border-slate-300 px-3 py-6 text-center text-slate-500">Nenhuma transação registrada.</td>
+                    <td colspan="7" class="border border-slate-300 px-3 py-6 text-center text-slate-500">Nenhuma transação registrada neste período.</td>
                 </tr>
             </tbody>
             </table>

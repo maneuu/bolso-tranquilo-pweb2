@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(titulo='Gráfico do orçamento', content=~{::section})}">
+<body>
+<section>
+    <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+            <h1 class="text-2xl font-semibold">Gráfico do orçamento anual</h1>
+            <p class="mt-1 text-sm text-slate-600" th:text="${conta.descricao}"></p>
+        </div>
+        <a th:href="@{/contas/{id}/orcamento(id=${conta.id},ano=${relatorio.ano})}"
+           class="text-sm text-slate-700 hover:underline">Ver tabela anual</a>
+    </div>
+
+    <form method="get" th:action="@{/contas/{id}/orcamento/grafico(id=${conta.id})}"
+          class="mb-4 flex items-end gap-3 border border-slate-400 bg-slate-50 p-4">
+        <div>
+            <label for="ano" class="mb-1 block text-sm font-medium">Ano</label>
+            <input id="ano" name="ano" type="number" min="1900" max="2100" required
+                   th:value="${relatorio.ano}" class="border border-slate-300 px-3 py-2 text-sm">
+        </div>
+        <button type="submit" class="bg-slate-900 px-4 py-2 text-sm text-white hover:bg-slate-700">Consultar</button>
+    </form>
+
+    <div class="border border-slate-400 bg-slate-50 p-4">
+        <canvas id="orcamentoChart" aria-label="Valores mensais por categoria" role="img"></canvas>
+    </div>
+    <div id="chartSeries" class="hidden">
+        <div th:each="categoria : ${relatorio.categorias}"
+             th:attr="data-label=${categoria.nome},data-values=${#strings.listJoin(categoria.valoresMensais, ',')}"></div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const chartMonths = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+        const chartSeries = Array.from(document.querySelectorAll('#chartSeries [data-label]'));
+        const chartColors = [
+            '#2563eb', '#dc2626', '#16a34a', '#9333ea', '#ea580c',
+            '#0891b2', '#be123c', '#4d7c0f', '#7c3aed', '#b45309',
+            '#0f766e', '#c026d3', '#475569', '#65a30d', '#0284c7'
+        ];
+        new Chart(document.getElementById('orcamentoChart'), {
+            type: 'line',
+            data: {
+                labels: chartMonths,
+                datasets: chartSeries.map((series, index) => ({
+                    label: series.dataset.label,
+                    data: series.dataset.values.split(',').map(Number),
+                    borderColor: chartColors[index % chartColors.length],
+                    backgroundColor: chartColors[index % chartColors.length],
+                    tension: 0.2
+                }))
+            },
+            options: {
+                responsive: true,
+                interaction: { mode: 'index', intersect: false },
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+    </script>
+</section>
+</body>
+</html>

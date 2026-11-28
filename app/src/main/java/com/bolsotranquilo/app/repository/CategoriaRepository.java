@@ -9,4 +9,6 @@ import com.bolsotranquilo.app.model.Categoria;
 public interface CategoriaRepository extends JpaRepository<Categoria, Long> {
 
     List<Categoria> findByAtivaTrueOrderByNaturezaAscOrdemAsc();
+
+    List<Categoria> findAllByOrderByNaturezaAscOrdemAsc();
 }

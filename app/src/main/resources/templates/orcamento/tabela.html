@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(titulo='Orçamento anual', content=~{::section})}">
+<body>
+<section>
+    <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+            <h1 class="text-2xl font-semibold">Orçamento anual</h1>
+            <p class="mt-1 text-sm text-slate-600" th:text="${conta.descricao}"></p>
+        </div>
+        <a th:href="@{/contas/{id}/orcamento/grafico(id=${conta.id},ano=${relatorio.ano})}"
+           class="inline-flex items-center gap-2 border border-slate-400 px-3 py-2 text-sm hover:bg-slate-50">
+            <i data-lucide="chart-no-axes-combined" class="h-4 w-4" aria-hidden="true"></i>
+            Ver gráfico
+        </a>
+    </div>
+
+    <form method="get" th:action="@{/contas/{id}/orcamento(id=${conta.id})}"
+          class="mb-4 flex items-end gap-3 border border-slate-400 bg-slate-50 p-4">
+        <div>
+            <label for="ano" class="mb-1 block text-sm font-medium">Ano</label>
+            <input id="ano" name="ano" type="number" min="1900" max="2100" required
+                   th:value="${relatorio.ano}" class="border border-slate-300 px-3 py-2 text-sm">
+        </div>
+        <button type="submit" class="bg-slate-900 px-4 py-2 text-sm text-white hover:bg-slate-700">Consultar</button>
+    </form>
+
+    <div class="overflow-x-auto border border-slate-400 bg-slate-50">
+        <table class="w-full min-w-[1200px] border-collapse text-right text-xs">
+            <thead class="bg-slate-200 text-slate-700">
+                <tr>
+                    <th class="sticky left-0 border border-slate-400 bg-slate-200 px-3 py-2 text-left">Categoria</th>
+                    <th th:each="mes : ${meses}" class="border border-slate-400 px-2 py-2" th:text="${mes}"></th>
+                    <th class="border border-slate-400 px-3 py-2">Total do ano</th>
+                </tr>
+            </thead>
+            <tbody>
+                <th:block th:each="natureza : ${T(com.bolsotranquilo.app.model.enums.NaturezaCategoria).values()}">
+                    <tr class="bg-slate-100 text-left font-semibold">
+                        <th colspan="14" class="border border-slate-300 px-3 py-2" th:text="${natureza}"></th>
+                    </tr>
+                    <tr th:each="categoria : ${relatorio.categorias}"
+                        th:if="${categoria.natureza == natureza}">
+                        <th class="sticky left-0 border border-slate-300 bg-slate-50 px-3 py-2 text-left font-medium"
+                            th:text="${categoria.nome}"></th>
+                        <td th:each="valor : ${categoria.valoresMensais}"
+                            class="whitespace-nowrap border border-slate-300 px-2 py-2"
+                            th:text="${#numbers.formatCurrency(valor)}"></td>
+                        <td class="whitespace-nowrap border border-slate-300 px-3 py-2 font-semibold"
+                            th:text="${#numbers.formatCurrency(categoria.total)}"></td>
+                    </tr>
+                </th:block>
+                <tr class="bg-slate-200 font-semibold">
+                    <th class="sticky left-0 border border-slate-400 bg-slate-200 px-3 py-2 text-left">Total geral</th>
+                    <td th:each="valor : ${relatorio.totaisMensais}"
+                        class="whitespace-nowrap border border-slate-400 px-2 py-2"
+                        th:text="${#numbers.formatCurrency(valor)}"></td>
+                    <td class="whitespace-nowrap border border-slate-400 px-3 py-2"
+                        th:text="${#numbers.formatCurrency(relatorio.totalAnual)}"></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <a th:href="@{/contas/{id}/transacoes(id=${conta.id})}" class="mt-5 inline-block text-sm text-slate-700 hover:underline">
+        Voltar ao extrato
+    </a>
+</section>
+</body>
+</html>

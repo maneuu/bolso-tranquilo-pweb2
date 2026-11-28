@@ -18,12 +18,13 @@ import com.bolsotranquilo.app.service.CategoriaService;
 import com.bolsotranquilo.app.service.ComentarioService;
 import com.bolsotranquilo.app.service.ContaService;
 import com.bolsotranquilo.app.service.TransacaoService;
-import com.bolsotranquilo.app.model.enums.Papel;
 import com.bolsotranquilo.app.web.dto.TransacaoDto;
 import com.bolsotranquilo.app.web.dto.ComentarioDto;
+import com.bolsotranquilo.app.model.enums.Papel;
 
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
+
 @Controller
 public class TransacaoController {
 
@@ -43,10 +44,22 @@ public class TransacaoController {
     }
 
     @GetMapping("/contas/{contaId}/transacoes")
-        public String listar(@PathVariable Long contaId,
-                             @RequestParam(required = false) LocalDate dataInicio,
-                             @RequestParam(required = false) LocalDate dataFim,
-                             Model model) {
+    public String listar(@PathVariable Long contaId,
+                         @RequestParam(required = false) LocalDate dataInicio,
+                         @RequestParam(required = false) LocalDate dataFim,
+                         Model model,
+                         HttpSession session) {
+        if (!podeAcessarConta(contaId, session)) {
+            return "redirect:/";
+        }
+        if (dataInicio == null && dataFim == null) {
+            LocalDate hoje = LocalDate.now();
+            dataInicio = hoje.withDayOfMonth(1);
+            dataFim = hoje.withDayOfMonth(hoje.lengthOfMonth());
+        }
+        if (dataInicio != null && dataFim != null && dataInicio.isAfter(dataFim)) {
+            throw new IllegalArgumentException("A data inicial não pode ser posterior à data final.");
+        }
         var transacoes = transacaoService.listarPorContaEPeriodo(contaId, dataInicio, dataFim);
         model.addAttribute("conta", contaService.buscarPorId(contaId));
         model.addAttribute("transacoes", transacoes);
@@ -57,7 +70,10 @@ public class TransacaoController {
     }
 
     @GetMapping("/contas/{contaId}/transacoes/novo")
-    public String novo(@PathVariable Long contaId, Model model) {
+    public String novo(@PathVariable Long contaId, Model model, HttpSession session) {
+        if (!podeAcessarConta(contaId, session)) {
+            return "redirect:/";
+        }
         model.addAttribute("transacao", new TransacaoDto());
         model.addAttribute("conta", contaService.buscarPorId(contaId));
         model.addAttribute("contaId", contaId);
@@ -68,8 +84,11 @@ public class TransacaoController {
     }
 
     @GetMapping("/transacoes/{id}")
-    public String consultar(@PathVariable Long id, Model model) {
+    public String consultar(@PathVariable Long id, Model model, HttpSession session) {
         Transacao transacao = transacaoService.buscarPorId(id);
+        if (!podeAcessarConta(transacao.getConta().getId(), session)) {
+            return "redirect:/";
+        }
         model.addAttribute("transacao", transacao);
         model.addAttribute("comentarios", comentarioService.buscarPorTransacao(id));
         model.addAttribute("comentario", new ComentarioDto());
@@ -82,7 +101,11 @@ public class TransacaoController {
                           @Valid @ModelAttribute("transacao") TransacaoDto dto,
                           BindingResult bindingResult,
                           Model model,
-                          RedirectAttributes redirectAttributes) {
+                          RedirectAttributes redirectAttributes,
+                          HttpSession session) {
+        if (!podeAcessarConta(contaId, session)) {
+            return "redirect:/";
+        }
         if (bindingResult.hasErrors()) {
             prepararFormulario(model, dto, contaId);
             return "transacao/form";
@@ -93,8 +116,11 @@ public class TransacaoController {
     }
 
     @GetMapping("/transacoes/{id}/editar")
-    public String editar(@PathVariable Long id, Model model) {
+    public String editar(@PathVariable Long id, Model model, HttpSession session) {
         Transacao transacao = transacaoService.buscarPorId(id);
+        if (!podeAcessarConta(transacao.getConta().getId(), session)) {
+            return "redirect:/";
+        }
         model.addAttribute("transacao", toDto(transacao));
         model.addAttribute("contaId", transacao.getConta().getId());
         model.addAttribute("categorias", categoriaService.listarAtivas());
@@ -110,9 +136,13 @@ public class TransacaoController {
                              @Valid @ModelAttribute("transacao") TransacaoDto dto,
                              BindingResult bindingResult,
                              Model model,
-                             RedirectAttributes redirectAttributes) {
+                             RedirectAttributes redirectAttributes,
+                             HttpSession session) {
+        Transacao existente = transacaoService.buscarPorId(id);
+        if (!podeAcessarConta(existente.getConta().getId(), session)) {
+            return "redirect:/";
+        }
         if (bindingResult.hasErrors()) {
-            Transacao existente = transacaoService.buscarPorId(id);
             dto.setId(id);
             model.addAttribute("transacao", dto);
             prepararFormulario(model, dto, existente.getConta().getId());
@@ -128,7 +158,7 @@ public class TransacaoController {
                           RedirectAttributes redirectAttributes,
                           HttpSession session) {
         Transacao transacao = transacaoService.buscarPorId(id);
-        if (!podeAcessar(transacao.getConta().getCorrentista().getId(), session)) {
+        if (!podeAcessarConta(transacao.getConta().getId(), session)) {
             return "redirect:/";
         }
         Long contaId = transacao.getConta().getId();
@@ -137,7 +167,8 @@ public class TransacaoController {
         return "redirect:/contas/" + contaId + "/transacoes";
     }
 
-    private boolean podeAcessar(Long correntistaId, HttpSession session) {
+    private boolean podeAcessarConta(Long contaId, HttpSession session) {
+        Long correntistaId = contaService.buscarPorId(contaId).getCorrentista().getId();
         return Papel.ADMINISTRADOR.equals(session.getAttribute("papel"))
                 || correntistaId.equals(session.getAttribute("correntistaId"));
     }

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(titulo='Categorias', content=~{::section})}">
+<body>
+<section>
+    <div class="mb-6 flex items-center justify-between">
+        <h1 class="text-2xl font-semibold">Categorias</h1>
+        <a th:href="@{/categorias/nova}"
+           class="inline-flex items-center gap-2 bg-slate-900 px-4 py-2 text-sm text-white hover:bg-slate-700">
+            <i data-lucide="plus" class="h-4 w-4" aria-hidden="true"></i>
+            Nova categoria
+        </a>
+    </div>
+
+    <div class="overflow-x-auto border border-slate-400 bg-slate-50">
+        <table class="w-full min-w-[600px] text-left text-sm">
+            <thead class="bg-slate-200 text-xs uppercase text-slate-700">
+                <tr>
+                    <th class="border border-slate-400 px-4 py-3">Nome</th>
+                    <th class="border border-slate-400 px-4 py-3">Natureza</th>
+                    <th class="border border-slate-400 px-4 py-3">Ordem</th>
+                    <th class="border border-slate-400 px-4 py-3">Ativa</th>
+                    <th class="border border-slate-400 px-4 py-3"></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="categoria : ${categorias}" class="hover:bg-slate-100">
+                    <td class="border border-slate-300 px-4 py-3" th:text="${categoria.nome}"></td>
+                    <td class="border border-slate-300 px-4 py-3" th:text="${categoria.natureza}"></td>
+                    <td class="border border-slate-300 px-4 py-3" th:text="${categoria.ordem}"></td>
+                    <td class="border border-slate-300 px-4 py-3" th:text="${categoria.ativa} ? 'Sim' : 'Não'"></td>
+                    <td class="border border-slate-300 px-4 py-3 text-right">
+                        <a th:href="@{/categorias/{id}/editar(id=${categoria.id})}"
+                           class="inline-flex items-center gap-1 text-slate-700 hover:underline">
+                            <i data-lucide="pencil" class="h-4 w-4" aria-hidden="true"></i>
+                            Editar
+                        </a>
+                    </td>
+                </tr>
+                <tr th:if="${categorias.isEmpty()}">
+                    <td colspan="5" class="border border-slate-300 px-4 py-6 text-center text-slate-500">
+                        Nenhuma categoria cadastrada.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+</body>
+</html>

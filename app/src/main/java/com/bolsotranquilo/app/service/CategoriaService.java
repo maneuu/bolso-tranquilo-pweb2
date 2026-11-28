@@ -21,6 +21,23 @@ public class CategoriaService {
         return categoriaRepository.findByAtivaTrueOrderByNaturezaAscOrdemAsc();
     }
 
+    public List<Categoria> listarTodas() {
+        return categoriaRepository.findAllByOrderByNaturezaAscOrdemAsc();
+    }
+
+    public Categoria salvar(Categoria categoria) {
+        return categoriaRepository.save(categoria);
+    }
+
+    public Categoria atualizar(Long id, Categoria dados) {
+        Categoria categoria = buscarPorId(id);
+        categoria.setNome(dados.getNome());
+        categoria.setNatureza(dados.getNatureza());
+        categoria.setOrdem(dados.getOrdem());
+        categoria.setAtiva(dados.isAtiva());
+        return categoriaRepository.save(categoria);
+    }
+
     public Categoria buscarPorId(Long id) {
         return categoriaRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("Categoria não encontrada: " + id));

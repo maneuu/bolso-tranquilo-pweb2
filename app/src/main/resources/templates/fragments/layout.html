@@ -47,6 +47,10 @@
                     <i data-lucide="users" class="h-4 w-4" aria-hidden="true"></i>
                     Correntistas
                 </a>
+                <a th:if="${sessaoAdmin}" th:href="@{/categorias}" class="inline-flex items-center gap-1 hover:text-white hover:underline">
+                    <i data-lucide="tags" class="h-4 w-4" aria-hidden="true"></i>
+                    Categorias
+                </a>
                 <a th:if="${sessaoLogada and !sessaoAdmin}"
                    th:href="@{/correntistas/{id}/contas(id=${sessaoCorrentistaId})}"
                    class="inline-flex items-center gap-1 hover:text-white hover:underline">
