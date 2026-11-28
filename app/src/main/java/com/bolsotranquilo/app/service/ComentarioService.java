@@ -1,6 +1,7 @@
 package com.bolsotranquilo.app.service;
 
 import java.util.List;
+import java.util.NoSuchElementException;
 
 import org.springframework.stereotype.Service;
 
@@ -42,7 +43,7 @@ public class ComentarioService {
 
     public Comentario buscarPorId(Long id) {
         return comentarioRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Comentário não encontrado: " + id));
+                .orElseThrow(() -> new NoSuchElementException("Comentário não encontrado: " + id));
     }
 
     public List<Comentario> buscarPorTransacao(Long transacaoId) {

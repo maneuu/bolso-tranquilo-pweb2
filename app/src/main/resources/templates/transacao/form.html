@@ -50,6 +50,7 @@
                         th:selected="${transacao.categoriaId == cat.id}"
                         th:text="${cat.nome} + ' (' + ${cat.natureza} + ')'"></option>
             </select>
+            <p class="text-sm text-red-600" th:errors="*{categoriaId}"></p>
         </div>
 
         <div class="flex gap-3 pt-2">

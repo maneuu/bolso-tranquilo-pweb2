@@ -3,6 +3,7 @@ package com.bolsotranquilo.app.service;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.NoSuchElementException;
 
 import org.springframework.stereotype.Service;
 
@@ -50,7 +51,7 @@ public class TransacaoService {
 
     public Transacao buscarPorId(Long id) {
         return transacaoRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Transação não encontrada: " + id));
+                .orElseThrow(() -> new NoSuchElementException("Transação não encontrada: " + id));
     }
 
     public List<Transacao> listarPorConta(Long contaId) {

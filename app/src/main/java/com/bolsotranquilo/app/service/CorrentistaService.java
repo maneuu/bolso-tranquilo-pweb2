@@ -1,6 +1,7 @@
 package com.bolsotranquilo.app.service;
 
 import java.util.List;
+import java.util.NoSuchElementException;
 
 import org.springframework.stereotype.Service;
 
@@ -29,7 +30,7 @@ public class CorrentistaService {
 
     public Correntista buscarPorId(Long id) {
         return correntistaRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Correntista não encontrado: " + id));
+                .orElseThrow(() -> new NoSuchElementException("Correntista não encontrado: " + id));
     }
 
     public void alterarBloqueio(Long id, boolean bloqueado) {

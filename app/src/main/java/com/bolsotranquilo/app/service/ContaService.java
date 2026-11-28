@@ -1,6 +1,7 @@
 package com.bolsotranquilo.app.service;
 
 import java.util.List;
+import java.util.NoSuchElementException;
 
 import org.springframework.stereotype.Service;
 
@@ -35,7 +36,7 @@ public class ContaService {
 
     public Conta buscarPorId(Long id) {
         return contaRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Conta não encontrada: " + id));
+                .orElseThrow(() -> new NoSuchElementException("Conta não encontrada: " + id));
     }
 
     public void excluir(Long id) {

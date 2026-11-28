@@ -1,6 +1,7 @@
 package com.bolsotranquilo.app.service;
 
 import java.util.List;
+import java.util.NoSuchElementException;
 
 import org.springframework.stereotype.Service;
 
@@ -22,6 +23,6 @@ public class CategoriaService {
 
     public Categoria buscarPorId(Long id) {
         return categoriaRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Categoria não encontrada: " + id));
+                .orElseThrow(() -> new NoSuchElementException("Categoria não encontrada: " + id));
     }
 }

@@ -5,12 +5,15 @@ import java.util.Optional;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.validation.BindingResult;
+import jakarta.validation.Valid;
 
 import com.bolsotranquilo.app.model.Correntista;
 import com.bolsotranquilo.app.model.enums.Papel;
 import com.bolsotranquilo.app.service.LoginService;
+import com.bolsotranquilo.app.web.dto.LoginDto;
 
 import jakarta.servlet.http.HttpSession;
 
@@ -24,19 +27,24 @@ public class LoginController {
     }
 
     @GetMapping("/login")
-    public String form(HttpSession session) {
+    public String form(Model model, HttpSession session) {
         if (session.getAttribute("correntistaId") != null) {
             return "redirect:/";
         }
+        model.addAttribute("loginForm", new LoginDto());
         return "login";
     }
 
     @PostMapping("/login")
-    public String autenticar(@RequestParam("login") String login,
-                              @RequestParam("senha") String senha,
+    public String autenticar(@Valid @ModelAttribute("loginForm") LoginDto dto,
+                              BindingResult bindingResult,
                               HttpSession session,
                               Model model) {
-        Optional<Correntista> resultado = loginService.autenticar(login.trim(), senha);
+        if (bindingResult.hasErrors()) {
+            return "login";
+        }
+
+        Optional<Correntista> resultado = loginService.autenticar(dto.getLogin().trim(), dto.getSenha());
 
         if (resultado.isEmpty()) {
             model.addAttribute("erro", "Login ou senha inválidos.");

@@ -4,7 +4,6 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.bolsotranquilo.app.model.Comentario;
@@ -33,14 +32,16 @@ public class ComentarioController {
                              BindingResult bindingResult,
                              RedirectAttributes redirectAttributes) {
         Transacao transacao = transacaoService.buscarPorId(transacaoId);
-        try {
-            if (bindingResult.hasErrors()) {
-                throw new IllegalArgumentException(bindingResult.getFieldError("texto").getDefaultMessage());
+        if (bindingResult.hasErrors()) {
+            redirectAttributes.addFlashAttribute("erro",
+                    bindingResult.getAllErrors().get(0).getDefaultMessage());
+        } else {
+            try {
+                comentarioService.adicionar(transacaoId, dto.getTexto());
+                redirectAttributes.addFlashAttribute("sucesso", "Comentário adicionado.");
+            } catch (IllegalArgumentException exception) {
+                redirectAttributes.addFlashAttribute("erro", exception.getMessage());
             }
-            comentarioService.adicionar(transacaoId, dto.getTexto());
-            redirectAttributes.addFlashAttribute("sucesso", "Comentário adicionado.");
-        } catch (IllegalArgumentException e) {
-            redirectAttributes.addFlashAttribute("erro", e.getMessage());
         }
         return "redirect:/contas/" + transacao.getConta().getId() + "/transacoes";
     }
@@ -48,14 +49,20 @@ public class ComentarioController {
     // UC06 - Correntista edita comentário existente
     @PostMapping("/comentarios/{comentarioId}/editar")
     public String editar(@PathVariable Long comentarioId,
-                          @RequestParam String texto,
+                          @Valid @ModelAttribute("comentario") ComentarioDto dto,
+                          BindingResult bindingResult,
                           RedirectAttributes redirectAttributes) {
         Comentario comentario = comentarioService.buscarPorId(comentarioId);
-        try {
-            comentarioService.editar(comentarioId, texto);
-            redirectAttributes.addFlashAttribute("sucesso", "Comentário atualizado.");
-        } catch (IllegalArgumentException e) {
-            redirectAttributes.addFlashAttribute("erro", e.getMessage());
+        if (bindingResult.hasErrors()) {
+            redirectAttributes.addFlashAttribute("erro",
+                    bindingResult.getAllErrors().get(0).getDefaultMessage());
+        } else {
+            try {
+                comentarioService.editar(comentarioId, dto.getTexto());
+                redirectAttributes.addFlashAttribute("sucesso", "Comentário atualizado.");
+            } catch (IllegalArgumentException exception) {
+                redirectAttributes.addFlashAttribute("erro", exception.getMessage());
+            }
         }
         return "redirect:/contas/" + comentario.getTransacao().getConta().getId() + "/transacoes";
     }
