@@ -3,49 +3,102 @@
       th:replace="~{fragments/layout :: layout(titulo='Consultar transação', content=~{::section})}">
 <body>
 <section class="max-w-lg">
-    <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-            <h1 class="text-2xl font-semibold">Consultar transação</h1>
-            <p class="mt-1 text-sm text-slate-600" th:text="'Conta: ' + ${transacao.conta.descricao}"></p>
-        </div>
-        <a th:href="@{/transacoes/{id}/editar(id=${transacao.id})}"
-           class="inline-flex items-center justify-center gap-2 rounded-md bg-slate-900 px-4 py-2 text-center text-sm text-white hover:bg-slate-700">
-            <i data-lucide="pencil" class="h-4 w-4" aria-hidden="true"></i>
-            Editar transação
-        </a>
+    <div class="mb-6">
+        <h1 class="text-2xl font-semibold">Consultar transação</h1>
+        <p class="mt-1 text-sm text-slate-600" th:text="'Conta: ' + ${transacao.conta.descricao}"></p>
     </div>
 
-    <div class="space-y-4 border border-slate-400 bg-slate-50 p-6">
-        <div>
-            <span class="block text-sm font-medium text-slate-600">Data</span>
-            <p class="mt-1 text-slate-900" th:text="${#temporals.format(transacao.data, 'dd/MM/yyyy')}"></p>
+    <article class="border border-slate-400 bg-slate-50 p-6">
+        <div class="mb-4 flex items-start justify-between gap-4">
+            <h2 class="text-lg font-semibold" th:text="${transacao.descricao}"></h2>
+            <a th:href="@{/transacoes/{id}/editar(id=${transacao.id})}"
+               class="inline-flex shrink-0 items-center gap-2 bg-slate-900 px-3 py-2 text-sm text-white hover:bg-slate-700">
+                <i data-lucide="pencil" class="h-4 w-4" aria-hidden="true"></i>
+                Editar transação
+            </a>
         </div>
-        <div>
-            <span class="block text-sm font-medium text-slate-600">Descrição</span>
-            <p class="mt-1 text-slate-900" th:text="${transacao.descricao}"></p>
-        </div>
-        <div>
-            <span class="block text-sm font-medium text-slate-600">Valor</span>
-            <p class="mt-1 text-slate-900"
-               th:text="${(transacao.movimento.name() == 'CREDITO' ? '+ ' : '- ') + #numbers.formatCurrency(transacao.valor)}"></p>
-        </div>
-        <div>
-            <span class="block text-sm font-medium text-slate-600">Tipo</span>
-            <p class="mt-1 text-slate-900"
-               th:text="${transacao.movimento.name() == 'CREDITO' ? 'Entrada' : 'Saída'}"></p>
-        </div>
-        <div>
-            <span class="block text-sm font-medium text-slate-600">Categoria</span>
-            <p class="mt-1 text-slate-900" th:text="${transacao.categoria.nome}"></p>
-        </div>
-    </div>
+        <dl class="grid gap-4 sm:grid-cols-2">
+            <div>
+                <dt class="text-sm font-medium text-slate-600">Data</dt>
+                <dd class="mt-1 text-slate-900" th:text="${#temporals.format(transacao.data, 'dd/MM/yyyy')}"></dd>
+            </div>
+            <div>
+                <dt class="text-sm font-medium text-slate-600">Valor</dt>
+                <dd class="mt-1 text-slate-900"
+                    th:text="${(transacao.movimento.name() == 'CREDITO' ? '+ ' : '- ') + #numbers.formatCurrency(transacao.valor)}"></dd>
+            </div>
+            <div>
+                <dt class="text-sm font-medium text-slate-600">Tipo</dt>
+                <dd class="mt-1 text-slate-900"
+                    th:text="${transacao.movimento.name() == 'CREDITO' ? 'Entrada' : 'Saída'}"></dd>
+            </div>
+            <div>
+                <dt class="text-sm font-medium text-slate-600">Categoria</dt>
+                <dd class="mt-1 text-slate-900" th:text="${transacao.categoria.nome}"></dd>
+            </div>
+        </dl>
+    </article>
 
     <div class="mt-6 border border-slate-400 bg-slate-50 p-6">
-        <h2 class="text-lg font-medium">Comentário</h2>
-        <p th:if="${comentarios.isEmpty()}" class="mt-2 text-sm text-slate-500">Nenhum comentário registrado.</p>
-        <div th:each="comentario : ${comentarios}" class="mt-3 border-t border-slate-300 pt-3">
-            <p class="whitespace-pre-wrap text-slate-900" th:text="${comentario.texto}"></p>
+        <div class="flex items-center justify-between gap-3">
+            <h2 class="text-lg font-medium">Comentários</h2>
+            <button type="button" id="mostrarFormularioComentario"
+                    class="inline-flex items-center gap-2 border border-slate-400 px-3 py-2 text-sm hover:bg-slate-100"
+                    onclick="alternarFormularioComentario(true)">
+                <i data-lucide="message-square-plus" class="h-4 w-4" aria-hidden="true"></i>
+                Adicionar comentário
+            </button>
         </div>
+
+        <form id="formularioComentario" hidden
+              th:action="@{/transacoes/{id}/comentario(id=${transacao.id})}"
+              th:object="${comentario}" method="post" class="mt-4 space-y-3">
+            <label for="novoComentario" class="block text-sm font-medium">Novo comentário</label>
+            <textarea id="novoComentario" th:field="*{texto}" rows="3" maxlength="500"
+                      class="w-full border border-slate-300 px-3 py-2 text-sm"></textarea>
+            <p class="text-sm text-red-600" th:errors="*{texto}"></p>
+            <div class="flex gap-2">
+                <button type="submit" class="bg-slate-900 px-4 py-2 text-sm text-white hover:bg-slate-700">Salvar</button>
+                <button type="button" class="border border-slate-300 px-4 py-2 text-sm hover:bg-slate-100"
+                        onclick="alternarFormularioComentario(false)">Cancelar</button>
+            </div>
+        </form>
+
+        <p th:if="${comentarios.isEmpty()}" class="mt-4 text-sm text-slate-500">Nenhum comentário registrado.</p>
+        <article th:each="comentario : ${comentarios}"
+                 class="mt-4 border-t border-slate-300 pt-4">
+            <p class="whitespace-pre-wrap text-slate-900" th:text="${comentario.texto}"></p>
+            <button type="button"
+                    th:id="'botao-editar-comentario-' + ${comentario.id}"
+                    class="mt-3 inline-flex items-center gap-1 text-sm text-slate-700 hover:underline"
+                    th:onclick="|alternarEdicaoComentario('${comentario.id}', true)|">
+                <i data-lucide="pencil" class="h-4 w-4" aria-hidden="true"></i>
+                Editar comentário
+            </button>
+            <form th:id="'form-editar-comentario-' + ${comentario.id}" hidden
+                  th:action="@{/comentarios/{id}/editar(id=${comentario.id})}"
+                  method="post" class="mt-3 space-y-3">
+                <label th:for="'texto-comentario-' + ${comentario.id}" class="block text-sm font-medium">
+                    Editar comentário
+                </label>
+                <textarea name="texto" rows="3" maxlength="500"
+                          th:id="'texto-comentario-' + ${comentario.id}"
+                          th:text="${comentario.texto}"
+                          class="w-full border border-slate-300 px-3 py-2 text-sm"></textarea>
+                <div class="flex gap-2">
+                    <button type="submit" class="bg-slate-900 px-4 py-2 text-sm text-white hover:bg-slate-700">Salvar alteração</button>
+                    <button type="button" class="border border-slate-300 px-4 py-2 text-sm hover:bg-slate-100"
+                            th:onclick="|alternarEdicaoComentario('${comentario.id}', false)|">Cancelar</button>
+                </div>
+            </form>
+            <form th:action="@{/comentarios/{id}/excluir(id=${comentario.id})}" method="post" class="mt-2"
+                  onsubmit="return confirm('Excluir este comentário?');">
+                <button type="submit" class="inline-flex items-center gap-1 text-sm text-red-700 hover:underline">
+                    <i data-lucide="trash-2" class="h-4 w-4" aria-hidden="true"></i>
+                    Excluir comentário
+                </button>
+            </form>
+        </article>
     </div>
 
     <div class="mt-6">
@@ -55,6 +108,17 @@
             Voltar ao extrato
         </a>
     </div>
+    <script>
+        function alternarFormularioComentario(exibir) {
+            document.getElementById('formularioComentario').hidden = !exibir;
+            document.getElementById('mostrarFormularioComentario').hidden = exibir;
+        }
+
+        function alternarEdicaoComentario(id, exibir) {
+            document.getElementById('form-editar-comentario-' + id).hidden = !exibir;
+            document.getElementById('botao-editar-comentario-' + id).hidden = exibir;
+        }
+    </script>
 </section>
 </body>
 </html>

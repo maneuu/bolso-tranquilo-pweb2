@@ -8,9 +8,11 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.bolsotranquilo.app.model.Comentario;
 import com.bolsotranquilo.app.model.Transacao;
+import com.bolsotranquilo.app.model.enums.Papel;
 import com.bolsotranquilo.app.service.ComentarioService;
 import com.bolsotranquilo.app.service.TransacaoService;
 import com.bolsotranquilo.app.web.dto.ComentarioDto;
+import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import org.springframework.validation.BindingResult;
 
@@ -30,8 +32,12 @@ public class ComentarioController {
     public String adicionar(@PathVariable Long transacaoId,
                              @Valid @ModelAttribute("comentario") ComentarioDto dto,
                              BindingResult bindingResult,
-                             RedirectAttributes redirectAttributes) {
+                             RedirectAttributes redirectAttributes,
+                             HttpSession session) {
         Transacao transacao = transacaoService.buscarPorId(transacaoId);
+        if (!podeAcessar(transacao, session)) {
+            return "redirect:/";
+        }
         if (bindingResult.hasErrors()) {
             redirectAttributes.addFlashAttribute("erro",
                     bindingResult.getAllErrors().get(0).getDefaultMessage());
@@ -43,7 +49,7 @@ public class ComentarioController {
                 redirectAttributes.addFlashAttribute("erro", exception.getMessage());
             }
         }
-        return "redirect:/contas/" + transacao.getConta().getId() + "/transacoes";
+        return "redirect:/transacoes/" + transacaoId;
     }
 
     // UC06 - Correntista edita comentário existente
@@ -51,8 +57,12 @@ public class ComentarioController {
     public String editar(@PathVariable Long comentarioId,
                           @Valid @ModelAttribute("comentario") ComentarioDto dto,
                           BindingResult bindingResult,
-                          RedirectAttributes redirectAttributes) {
+                          RedirectAttributes redirectAttributes,
+                          HttpSession session) {
         Comentario comentario = comentarioService.buscarPorId(comentarioId);
+        if (!podeAcessar(comentario.getTransacao(), session)) {
+            return "redirect:/";
+        }
         if (bindingResult.hasErrors()) {
             redirectAttributes.addFlashAttribute("erro",
                     bindingResult.getAllErrors().get(0).getDefaultMessage());
@@ -64,16 +74,27 @@ public class ComentarioController {
                 redirectAttributes.addFlashAttribute("erro", exception.getMessage());
             }
         }
-        return "redirect:/contas/" + comentario.getTransacao().getConta().getId() + "/transacoes";
+        return "redirect:/transacoes/" + comentario.getTransacao().getId();
     }
 
     // UC06 - Correntista exclui comentário existente
     @PostMapping("/comentarios/{comentarioId}/excluir")
-    public String excluir(@PathVariable Long comentarioId, RedirectAttributes redirectAttributes) {
+    public String excluir(@PathVariable Long comentarioId,
+                          RedirectAttributes redirectAttributes,
+                          HttpSession session) {
         Comentario comentario = comentarioService.buscarPorId(comentarioId);
-        Long contaId = comentario.getTransacao().getConta().getId();
+        if (!podeAcessar(comentario.getTransacao(), session)) {
+            return "redirect:/";
+        }
+        Long transacaoId = comentario.getTransacao().getId();
         comentarioService.excluir(comentarioId);
         redirectAttributes.addFlashAttribute("sucesso", "Comentário excluído.");
-        return "redirect:/contas/" + contaId + "/transacoes";
+        return "redirect:/transacoes/" + transacaoId;
+    }
+
+    private boolean podeAcessar(Transacao transacao, HttpSession session) {
+        return Papel.ADMINISTRADOR.equals(session.getAttribute("papel"))
+                || transacao.getConta().getCorrentista().getId()
+                        .equals(session.getAttribute("correntistaId"));
     }
 }

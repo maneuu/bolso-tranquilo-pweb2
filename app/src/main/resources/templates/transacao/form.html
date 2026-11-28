@@ -13,7 +13,8 @@
 
         <div>
             <label class="block text-sm font-medium text-slate-700 mb-1">Data</label>
-                 <input type="date" th:field="*{data}"
+            <input id="data" name="data" type="date"
+                   th:value="${transacao.data == null ? '' : #temporals.format(transacao.data, 'yyyy-MM-dd')}"
                    class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400">
             <p class="text-sm text-red-600" th:errors="*{data}"></p>
         </div>
@@ -58,44 +59,14 @@
                 <i data-lucide="save" class="h-4 w-4" aria-hidden="true"></i>
                 Salvar
             </button>
-            <a th:href="@{/contas/{id}/transacoes(id=${contaId})}" class="inline-flex items-center gap-2 rounded-md border border-slate-300 text-sm px-4 py-2 hover:bg-slate-50">
+            <a th:href="${transacao.id == null} ? @{/contas/{id}/transacoes(id=${contaId})} : @{/transacoes/{id}(id=${transacao.id})}"
+               class="inline-flex items-center gap-2 rounded-md border border-slate-300 text-sm px-4 py-2 hover:bg-slate-50">
                 <i data-lucide="x" class="h-4 w-4" aria-hidden="true"></i>
                 Cancelar
             </a>
         </div>
     </form>
 
-    <!-- UC05/UC06 -->
-    <div th:if="${transacao.id != null}" class="mt-8 bg-slate-50 border border-slate-400 p-6">
-        <h2 class="text-lg font-medium mb-3">Comentário</h2>
-
-        <form th:action="@{/transacoes/{id}/comentario(id=${transacao.id})}" th:object="${comentario}" method="post" class="space-y-3">
-            <textarea th:field="*{texto}" rows="3" placeholder="Adicionar um comentário..."
-                      class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400"></textarea>
-            <p class="text-sm text-red-600" th:errors="*{texto}"></p>
-            <button type="submit" class="inline-flex items-center gap-2 rounded-md bg-slate-900 text-white text-sm px-4 py-2 hover:bg-slate-700">
-                <i data-lucide="message-square-plus" class="h-4 w-4" aria-hidden="true"></i>
-                Adicionar comentário
-            </button>
-        </form>
-
-        <div th:each="comentario : ${comentarios}" class="mt-6 border-t border-slate-300 pt-4">
-            <form th:action="@{/comentarios/{id}/editar(id=${comentario.id})}" method="post" class="space-y-3">
-                <textarea name="texto" rows="3" th:text="${comentario.texto}"
-                          class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400"></textarea>
-                <button type="submit" class="inline-flex items-center gap-2 rounded-md bg-slate-900 text-white text-sm px-4 py-2 hover:bg-slate-700">
-                    <i data-lucide="save" class="h-4 w-4" aria-hidden="true"></i>
-                    Salvar comentário
-                </button>
-            </form>
-            <form th:action="@{/comentarios/{id}/excluir(id=${comentario.id})}" method="post">
-                <button type="submit" class="inline-flex items-center gap-1 text-sm text-red-600 hover:underline">
-                    <i data-lucide="trash-2" class="h-4 w-4" aria-hidden="true"></i>
-                    Excluir comentário
-                </button>
-            </form>
-        </div>
-    </div>
 </section>
 </body>
 </html>

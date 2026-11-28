@@ -79,7 +79,6 @@ public class TransacaoController {
         model.addAttribute("contaId", contaId);
         model.addAttribute("categorias", categoriaService.listarAtivas());
         model.addAttribute("movimentos", Movimento.values());
-        model.addAttribute("comentario", new ComentarioDto());
         return "transacao/form";
     }
 
@@ -107,7 +106,7 @@ public class TransacaoController {
             return "redirect:/";
         }
         if (bindingResult.hasErrors()) {
-            prepararFormulario(model, dto, contaId);
+            prepararFormulario(model, contaId);
             return "transacao/form";
         }
         transacaoService.criar(contaId, dto.getCategoriaId(), toEntity(dto));
@@ -125,8 +124,6 @@ public class TransacaoController {
         model.addAttribute("contaId", transacao.getConta().getId());
         model.addAttribute("categorias", categoriaService.listarAtivas());
         model.addAttribute("movimentos", Movimento.values());
-        model.addAttribute("comentarios", comentarioService.buscarPorTransacao(id));
-        model.addAttribute("comentario", new ComentarioDto());
         return "transacao/form";
     }
 
@@ -145,12 +142,12 @@ public class TransacaoController {
         if (bindingResult.hasErrors()) {
             dto.setId(id);
             model.addAttribute("transacao", dto);
-            prepararFormulario(model, dto, existente.getConta().getId());
+            prepararFormulario(model, existente.getConta().getId());
             return "transacao/form";
         }
         Transacao atualizada = transacaoService.editar(id, dto.getCategoriaId(), toEntity(dto));
         redirectAttributes.addFlashAttribute("sucesso", "Transação atualizada com sucesso.");
-        return "redirect:/contas/" + atualizada.getConta().getId() + "/transacoes";
+        return "redirect:/transacoes/" + atualizada.getId();
     }
 
     @PostMapping("/transacoes/{id}/excluir")
@@ -173,15 +170,11 @@ public class TransacaoController {
                 || correntistaId.equals(session.getAttribute("correntistaId"));
     }
 
-    private void prepararFormulario(Model model, TransacaoDto dto, Long contaId) {
+    private void prepararFormulario(Model model, Long contaId) {
         model.addAttribute("conta", contaService.buscarPorId(contaId));
         model.addAttribute("contaId", contaId);
         model.addAttribute("categorias", categoriaService.listarAtivas());
         model.addAttribute("movimentos", Movimento.values());
-        model.addAttribute("comentario", new ComentarioDto());
-        if (dto.getId() != null) {
-            model.addAttribute("comentarios", comentarioService.buscarPorTransacao(dto.getId()));
-        }
     }
 
     private Transacao toEntity(TransacaoDto dto) {
