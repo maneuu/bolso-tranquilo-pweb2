@@ -2,7 +2,6 @@ package com.bolsotranquilo.app.controller;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.List;
 
 import com.bolsotranquilo.app.model.Conta;
 import com.bolsotranquilo.app.model.Categoria;
@@ -15,12 +14,16 @@ import com.bolsotranquilo.app.service.ContaService;
 import com.bolsotranquilo.app.service.TransacaoService;
 import com.bolsotranquilo.app.web.dto.TransacaoDto;
 import org.junit.jupiter.api.Test;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.ui.ExtendedModelMap;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -32,24 +35,24 @@ class TransacaoControllerTest {
         ContaService contaService = mock(ContaService.class);
         Conta conta = conta(12L, 34L);
         when(contaService.buscarPorId(12L)).thenReturn(conta);
+        LocalDate hoje = LocalDate.now();
+        LocalDate inicio = hoje.withDayOfMonth(1);
+        LocalDate fim = hoje.withDayOfMonth(hoje.lengthOfMonth());
         when(transacaoService.listarPorContaEPeriodo(
-                org.mockito.ArgumentMatchers.eq(12L),
-                org.mockito.ArgumentMatchers.any(LocalDate.class),
-                org.mockito.ArgumentMatchers.any(LocalDate.class)))
-                .thenReturn(List.of());
-        when(transacaoService.calcularSaldo(List.of())).thenReturn(BigDecimal.ZERO);
+                eq(12L), eq(inicio), eq(fim), any(Pageable.class)))
+                .thenReturn(Page.empty());
+        when(transacaoService.calcularSaldoPorContaEPeriodo(12L, inicio, fim)).thenReturn(BigDecimal.ZERO);
         TransacaoController controller = new TransacaoController(
                 transacaoService, contaService, mock(CategoriaService.class), mock(ComentarioService.class));
         MockHttpSession session = new MockHttpSession();
         session.setAttribute("correntistaId", 34L);
         session.setAttribute("papel", Papel.CORRENTISTA);
-        LocalDate hoje = LocalDate.now();
 
-        String view = controller.listar(12L, null, null, new ExtendedModelMap(), session);
+        String view = controller.listar(12L, null, null, 0, 10, new ExtendedModelMap(), session);
 
         assertEquals("transacao/lista", view);
-        verify(transacaoService).listarPorContaEPeriodo(
-                12L, hoje.withDayOfMonth(1), hoje.withDayOfMonth(hoje.lengthOfMonth()));
+        verify(transacaoService).listarPorContaEPeriodo(eq(12L), eq(inicio), eq(fim), any(Pageable.class));
+        verify(transacaoService).calcularSaldoPorContaEPeriodo(12L, inicio, fim);
     }
 
     @Test
@@ -65,7 +68,7 @@ class TransacaoControllerTest {
 
         assertThrows(IllegalArgumentException.class,
                 () -> controller.listar(12L, LocalDate.of(2026, 2, 1),
-                        LocalDate.of(2026, 1, 1), new ExtendedModelMap(), session));
+                        LocalDate.of(2026, 1, 1), 0, 10, new ExtendedModelMap(), session));
     }
 
     @Test

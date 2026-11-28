@@ -3,6 +3,8 @@ package com.bolsotranquilo.app.service;
 import java.util.List;
 import java.util.NoSuchElementException;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import com.bolsotranquilo.app.model.Conta;
@@ -32,6 +34,10 @@ public class ContaService {
 
     public List<Conta> listarPorCorrentista(Long correntistaId) {
         return contaRepository.findByCorrentistaId(correntistaId);
+    }
+
+    public Page<Conta> listarPorCorrentista(Long correntistaId, Pageable pageable) {
+        return contaRepository.findByCorrentistaId(correntistaId, pageable);
     }
 
     public Conta buscarPorId(Long id) {

@@ -3,6 +3,8 @@ package com.bolsotranquilo.app.service;
 import java.util.List;
 import java.util.NoSuchElementException;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import com.bolsotranquilo.app.model.Categoria;
@@ -23,6 +25,10 @@ public class CategoriaService {
 
     public List<Categoria> listarTodas() {
         return categoriaRepository.findAllByOrderByNaturezaAscOrdemAsc();
+    }
+
+    public Page<Categoria> listarTodas(Pageable pageable) {
+        return categoriaRepository.findAll(pageable);
     }
 
     public Categoria salvar(Categoria categoria) {

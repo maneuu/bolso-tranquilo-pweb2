@@ -5,6 +5,8 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.NoSuchElementException;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import com.bolsotranquilo.app.model.Categoria;
@@ -69,6 +71,27 @@ public class TransacaoService {
             return transacaoRepository.findByContaIdAndDataGreaterThanEqualOrderByDataDesc(contaId, dataInicio);
         }
         return transacaoRepository.findByContaIdAndDataBetweenOrderByDataDesc(contaId, dataInicio, dataFim);
+    }
+
+    public Page<Transacao> listarPorContaEPeriodo(Long contaId,
+                                                   LocalDate dataInicio,
+                                                   LocalDate dataFim,
+                                                   Pageable pageable) {
+        if (dataInicio == null && dataFim == null) {
+            return transacaoRepository.findByContaId(contaId, pageable);
+        }
+        if (dataInicio == null) {
+            return transacaoRepository.findByContaIdAndDataLessThanEqual(contaId, dataFim, pageable);
+        }
+        if (dataFim == null) {
+            return transacaoRepository.findByContaIdAndDataGreaterThanEqual(contaId, dataInicio, pageable);
+        }
+        return transacaoRepository.findByContaIdAndDataBetween(contaId, dataInicio, dataFim, pageable);
+    }
+
+    public BigDecimal calcularSaldoPorContaEPeriodo(Long contaId, LocalDate dataInicio, LocalDate dataFim) {
+        return transacaoRepository.calcularSaldoPorContaEPeriodo(
+                contaId, dataInicio, dataFim, Movimento.CREDITO);
     }
 
     public BigDecimal calcularSaldo(List<Transacao> transacoes) {

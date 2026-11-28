@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<nav th:fragment="controles(pagina, url, dataInicio, dataFim)"
+     th:if="${pagina.totalPages > 1}"
+     class="mt-5 flex flex-wrap items-center justify-between gap-3 border border-slate-300 bg-slate-50 px-4 py-3"
+     aria-label="Paginação">
+    <span class="text-sm text-slate-600"
+          th:text="'Página ' + (${pagina.number} + 1) + ' de ' + ${pagina.totalPages} + ' — ' + ${pagina.totalElements} + ' registros'"></span>
+    <div class="flex gap-2">
+        <a th:if="${pagina.hasPrevious()}"
+           th:href="@{${url}(page=0,size=${pagina.size},dataInicio=${dataInicio},dataFim=${dataFim})}"
+           class="border border-slate-300 px-3 py-2 text-sm hover:bg-slate-100">Primeira</a>
+        <a th:if="${pagina.hasPrevious()}"
+           th:href="@{${url}(page=${pagina.number - 1},size=${pagina.size},dataInicio=${dataInicio},dataFim=${dataFim})}"
+           class="border border-slate-300 px-3 py-2 text-sm hover:bg-slate-100">Anterior</a>
+        <a th:if="${pagina.hasNext()}"
+           th:href="@{${url}(page=${pagina.number + 1},size=${pagina.size},dataInicio=${dataInicio},dataFim=${dataFim})}"
+           class="border border-slate-300 px-3 py-2 text-sm hover:bg-slate-100">Próxima</a>
+        <a th:if="${pagina.hasNext()}"
+           th:href="@{${url}(page=${pagina.totalPages - 1},size=${pagina.size},dataInicio=${dataInicio},dataFim=${dataFim})}"
+           class="border border-slate-300 px-3 py-2 text-sm hover:bg-slate-100">Última</a>
+    </div>
+</nav>
+</body>
+</html>

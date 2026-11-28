@@ -7,6 +7,7 @@ import com.bolsotranquilo.app.service.CategoriaService;
 import com.bolsotranquilo.app.web.dto.CategoriaDto;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -16,6 +17,9 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.bind.annotation.RequestParam;
+
+import com.bolsotranquilo.app.web.PaginationSupport;
 
 @Controller
 @RequestMapping("/categorias")
@@ -28,11 +32,18 @@ public class CategoriaController {
     }
 
     @GetMapping
-    public String listar(Model model, HttpSession session) {
+    public String listar(@RequestParam(defaultValue = "0") int page,
+                         @RequestParam(defaultValue = "10") int size,
+                         Model model,
+                         HttpSession session) {
         if (!isAdministrador(session)) {
             return minhasContas(session);
         }
-        model.addAttribute("categorias", categoriaService.listarTodas());
+        var pageable = PaginationSupport.pageable(page, size,
+                Sort.by(Sort.Order.asc("natureza"), Sort.Order.asc("ordem"), Sort.Order.asc("id")));
+        var pagina = categoriaService.listarTodas(pageable);
+        model.addAttribute("categorias", pagina.getContent());
+        model.addAttribute("pagina", pagina);
         return "categoria/lista";
     }
 

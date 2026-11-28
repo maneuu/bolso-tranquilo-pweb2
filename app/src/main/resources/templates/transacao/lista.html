@@ -102,6 +102,7 @@
             </table>
         </div>
     </div>
+    <div th:replace="~{fragments/paginacao :: controles(pagina=${pagina}, url=${'/contas/' + conta.id + '/transacoes'}, dataInicio=${dataInicio}, dataFim=${dataFim})}"></div>
 </section>
 </body>
 </html>

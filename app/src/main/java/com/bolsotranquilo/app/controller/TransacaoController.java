@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.validation.BindingResult;
+import org.springframework.data.domain.Sort;
 
 import com.bolsotranquilo.app.model.Transacao;
 import com.bolsotranquilo.app.model.enums.Movimento;
@@ -21,6 +22,7 @@ import com.bolsotranquilo.app.service.TransacaoService;
 import com.bolsotranquilo.app.web.dto.TransacaoDto;
 import com.bolsotranquilo.app.web.dto.ComentarioDto;
 import com.bolsotranquilo.app.model.enums.Papel;
+import com.bolsotranquilo.app.web.PaginationSupport;
 
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
@@ -47,6 +49,8 @@ public class TransacaoController {
     public String listar(@PathVariable Long contaId,
                          @RequestParam(required = false) LocalDate dataInicio,
                          @RequestParam(required = false) LocalDate dataFim,
+                         @RequestParam(defaultValue = "0") int page,
+                         @RequestParam(defaultValue = "10") int size,
                          Model model,
                          HttpSession session) {
         if (!podeAcessarConta(contaId, session)) {
@@ -60,10 +64,14 @@ public class TransacaoController {
         if (dataInicio != null && dataFim != null && dataInicio.isAfter(dataFim)) {
             throw new IllegalArgumentException("A data inicial não pode ser posterior à data final.");
         }
-        var transacoes = transacaoService.listarPorContaEPeriodo(contaId, dataInicio, dataFim);
+        var pageable = PaginationSupport.pageable(page, size,
+                Sort.by(Sort.Order.desc("data"), Sort.Order.desc("id")));
+        var pagina = transacaoService.listarPorContaEPeriodo(contaId, dataInicio, dataFim, pageable);
+        var transacoes = pagina.getContent();
         model.addAttribute("conta", contaService.buscarPorId(contaId));
         model.addAttribute("transacoes", transacoes);
-        model.addAttribute("saldo", transacaoService.calcularSaldo(transacoes));
+        model.addAttribute("pagina", pagina);
+        model.addAttribute("saldo", transacaoService.calcularSaldoPorContaEPeriodo(contaId, dataInicio, dataFim));
         model.addAttribute("dataInicio", dataInicio);
         model.addAttribute("dataFim", dataFim);
         return "transacao/lista";

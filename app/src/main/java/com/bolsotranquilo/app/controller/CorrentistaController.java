@@ -10,13 +10,17 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.validation.BindingResult;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Sort;
 
 import com.bolsotranquilo.app.model.Correntista;
 import com.bolsotranquilo.app.model.enums.Papel;
 import com.bolsotranquilo.app.service.CorrentistaService;
+import com.bolsotranquilo.app.web.PaginationSupport;
 import com.bolsotranquilo.app.web.dto.CorrentistaDto;
 
 import jakarta.servlet.http.HttpSession;
+import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
 @RequestMapping("/correntistas")
@@ -30,11 +34,18 @@ public class CorrentistaController {
 
     // UC20 - Administrador acessa listagem de correntistas
     @GetMapping
-    public String listar(Model model, HttpSession session) {
+    public String listar(@RequestParam(defaultValue = "0") int page,
+                         @RequestParam(defaultValue = "10") int size,
+                         Model model,
+                         HttpSession session) {
         if (!isAdministrador(session)) {
             return minhasContas(session);
         }
-        model.addAttribute("correntistas", correntistaService.listarTodos());
+        var pageable = PaginationSupport.pageable(page, size,
+                Sort.by(Sort.Order.asc("nome"), Sort.Order.asc("id")));
+        Page<Correntista> pagina = correntistaService.listarTodos(pageable);
+        model.addAttribute("correntistas", pagina.getContent());
+        model.addAttribute("pagina", pagina);
         return "correntista/lista";
     }
 

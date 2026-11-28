@@ -9,15 +9,18 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.validation.BindingResult;
+import org.springframework.data.domain.Sort;
 
 import com.bolsotranquilo.app.model.Conta;
 import com.bolsotranquilo.app.model.enums.Papel;
 import com.bolsotranquilo.app.model.enums.TipoConta;
 import com.bolsotranquilo.app.service.ContaService;
+import com.bolsotranquilo.app.web.PaginationSupport;
 import com.bolsotranquilo.app.web.dto.ContaDto;
 
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
+import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
 @RequestMapping("/correntistas/{correntistaId}/contas")
@@ -32,11 +35,19 @@ public class ContaController {
 
     // UC02 - Correntista acessar contas
     @GetMapping
-    public String listar(@PathVariable Long correntistaId, Model model, HttpSession session) {
+    public String listar(@PathVariable Long correntistaId,
+                         @RequestParam(defaultValue = "0") int page,
+                         @RequestParam(defaultValue = "10") int size,
+                         Model model,
+                         HttpSession session) {
         if (!podeAcessar(correntistaId, session)) {
             return minhasContas(session);
         }
-        model.addAttribute("contas", contaService.listarPorCorrentista(correntistaId));
+        var pageable = PaginationSupport.pageable(page, size,
+                Sort.by(Sort.Order.asc("numero"), Sort.Order.asc("id")));
+        var pagina = contaService.listarPorCorrentista(correntistaId, pageable);
+        model.addAttribute("contas", pagina.getContent());
+        model.addAttribute("pagina", pagina);
         model.addAttribute("correntistaId", correntistaId);
         return "conta/lista";
     }
