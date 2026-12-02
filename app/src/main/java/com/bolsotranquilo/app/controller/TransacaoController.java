@@ -21,11 +21,11 @@ import com.bolsotranquilo.app.service.ContaService;
 import com.bolsotranquilo.app.service.TransacaoService;
 import com.bolsotranquilo.app.web.dto.TransacaoDto;
 import com.bolsotranquilo.app.web.dto.ComentarioDto;
-import com.bolsotranquilo.app.model.enums.Papel;
 import com.bolsotranquilo.app.web.PaginationSupport;
+import com.bolsotranquilo.app.security.UsuarioAutenticado;
 
-import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
+import org.springframework.security.core.Authentication;
 
 @Controller
 public class TransacaoController {
@@ -34,15 +34,18 @@ public class TransacaoController {
     private final ContaService contaService;
     private final CategoriaService categoriaService;
     private final ComentarioService comentarioService;
+    private final UsuarioAutenticado usuarioAutenticado;
 
     public TransacaoController(TransacaoService transacaoService,
                                 ContaService contaService,
                                 CategoriaService categoriaService,
-                                ComentarioService comentarioService) {
+                                ComentarioService comentarioService,
+                                UsuarioAutenticado usuarioAutenticado) {
         this.transacaoService = transacaoService;
         this.contaService = contaService;
         this.categoriaService = categoriaService;
         this.comentarioService = comentarioService;
+        this.usuarioAutenticado = usuarioAutenticado;
     }
 
     @GetMapping("/contas/{contaId}/transacoes")
@@ -52,8 +55,8 @@ public class TransacaoController {
                          @RequestParam(defaultValue = "0") int page,
                          @RequestParam(defaultValue = "10") int size,
                          Model model,
-                         HttpSession session) {
-        if (!podeAcessarConta(contaId, session)) {
+                         Authentication authentication) {
+        if (!podeAcessarConta(contaId, authentication)) {
             return "redirect:/";
         }
         if (dataInicio == null && dataFim == null) {
@@ -78,8 +81,8 @@ public class TransacaoController {
     }
 
     @GetMapping("/contas/{contaId}/transacoes/novo")
-    public String novo(@PathVariable Long contaId, Model model, HttpSession session) {
-        if (!podeAcessarConta(contaId, session)) {
+    public String novo(@PathVariable Long contaId, Model model, Authentication authentication) {
+        if (!podeAcessarConta(contaId, authentication)) {
             return "redirect:/";
         }
         model.addAttribute("transacao", new TransacaoDto());
@@ -91,9 +94,9 @@ public class TransacaoController {
     }
 
     @GetMapping("/transacoes/{id}")
-    public String consultar(@PathVariable Long id, Model model, HttpSession session) {
+    public String consultar(@PathVariable Long id, Model model, Authentication authentication) {
         Transacao transacao = transacaoService.buscarPorId(id);
-        if (!podeAcessarConta(transacao.getConta().getId(), session)) {
+        if (!podeAcessarConta(transacao.getConta().getId(), authentication)) {
             return "redirect:/";
         }
         model.addAttribute("transacao", transacao);
@@ -109,8 +112,8 @@ public class TransacaoController {
                           BindingResult bindingResult,
                           Model model,
                           RedirectAttributes redirectAttributes,
-                          HttpSession session) {
-        if (!podeAcessarConta(contaId, session)) {
+                          Authentication authentication) {
+        if (!podeAcessarConta(contaId, authentication)) {
             return "redirect:/";
         }
         if (bindingResult.hasErrors()) {
@@ -123,9 +126,9 @@ public class TransacaoController {
     }
 
     @GetMapping("/transacoes/{id}/editar")
-    public String editar(@PathVariable Long id, Model model, HttpSession session) {
+    public String editar(@PathVariable Long id, Model model, Authentication authentication) {
         Transacao transacao = transacaoService.buscarPorId(id);
-        if (!podeAcessarConta(transacao.getConta().getId(), session)) {
+        if (!podeAcessarConta(transacao.getConta().getId(), authentication)) {
             return "redirect:/";
         }
         model.addAttribute("transacao", toDto(transacao));
@@ -142,9 +145,9 @@ public class TransacaoController {
                              BindingResult bindingResult,
                              Model model,
                              RedirectAttributes redirectAttributes,
-                             HttpSession session) {
+                             Authentication authentication) {
         Transacao existente = transacaoService.buscarPorId(id);
-        if (!podeAcessarConta(existente.getConta().getId(), session)) {
+        if (!podeAcessarConta(existente.getConta().getId(), authentication)) {
             return "redirect:/";
         }
         if (bindingResult.hasErrors()) {
@@ -161,9 +164,9 @@ public class TransacaoController {
     @PostMapping("/transacoes/{id}/excluir")
     public String excluir(@PathVariable Long id,
                           RedirectAttributes redirectAttributes,
-                          HttpSession session) {
+                          Authentication authentication) {
         Transacao transacao = transacaoService.buscarPorId(id);
-        if (!podeAcessarConta(transacao.getConta().getId(), session)) {
+        if (!podeAcessarConta(transacao.getConta().getId(), authentication)) {
             return "redirect:/";
         }
         Long contaId = transacao.getConta().getId();
@@ -172,10 +175,10 @@ public class TransacaoController {
         return "redirect:/contas/" + contaId + "/transacoes";
     }
 
-    private boolean podeAcessarConta(Long contaId, HttpSession session) {
+    private boolean podeAcessarConta(Long contaId, Authentication authentication) {
         Long correntistaId = contaService.buscarPorId(contaId).getCorrentista().getId();
-        return Papel.ADMINISTRADOR.equals(session.getAttribute("papel"))
-                || correntistaId.equals(session.getAttribute("correntistaId"));
+        return usuarioAutenticado.isAdministrador(authentication)
+                || correntistaId.equals(usuarioAutenticado.getId(authentication));
     }
 
     private void prepararFormulario(Model model, Long contaId) {

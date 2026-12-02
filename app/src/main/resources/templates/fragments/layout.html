@@ -43,31 +43,31 @@
                     Início
                 </a>
 
-                <a th:if="${sessaoAdmin}" th:href="@{/correntistas}" class="inline-flex items-center gap-1 hover:text-white hover:underline">
+                <a th:if="${administrador}" th:href="@{/correntistas}" class="inline-flex items-center gap-1 hover:text-white hover:underline">
                     <i data-lucide="users" class="h-4 w-4" aria-hidden="true"></i>
                     Correntistas
                 </a>
-                <a th:if="${sessaoAdmin}" th:href="@{/categorias}" class="inline-flex items-center gap-1 hover:text-white hover:underline">
+                <a th:if="${administrador}" th:href="@{/categorias}" class="inline-flex items-center gap-1 hover:text-white hover:underline">
                     <i data-lucide="tags" class="h-4 w-4" aria-hidden="true"></i>
                     Categorias
                 </a>
-                <a th:if="${sessaoLogada and !sessaoAdmin}"
-                   th:href="@{/correntistas/{id}/contas(id=${sessaoCorrentistaId})}"
+                <a th:if="${usuarioLogado and !administrador}"
+                   th:href="@{/correntistas/{id}/contas(id=${usuarioId})}"
                    class="inline-flex items-center gap-1 hover:text-white hover:underline">
                     <i data-lucide="wallet" class="h-4 w-4" aria-hidden="true"></i>
                     Minhas contas
                 </a>
 
-                <span th:if="${sessaoLogada}" class="border-l border-slate-600 pl-4 text-slate-300" th:text="${sessaoNome}"></span>
+                <span th:if="${usuarioLogado}" class="border-l border-slate-600 pl-4 text-slate-300" th:text="${usuarioNome}"></span>
 
-                <form th:if="${sessaoLogada}" th:action="@{/logout}" method="post" class="inline">
+                <form th:if="${usuarioLogado}" th:action="@{/logout}" method="post" class="inline">
                     <button type="submit" class="inline-flex items-center gap-1 text-slate-300 hover:text-white hover:underline">
                         <i data-lucide="log-out" class="h-4 w-4" aria-hidden="true"></i>
                         Sair
                     </button>
                 </form>
 
-                <a th:unless="${sessaoLogada}" th:href="@{/login}" class="inline-flex items-center gap-1 hover:text-white hover:underline">
+                <a th:unless="${usuarioLogado}" th:href="@{/login}" class="inline-flex items-center gap-1 hover:text-white hover:underline">
                     <i data-lucide="log-in" class="h-4 w-4" aria-hidden="true"></i>
                     Entrar
                 </a>

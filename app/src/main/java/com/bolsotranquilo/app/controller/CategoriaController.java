@@ -2,11 +2,10 @@ package com.bolsotranquilo.app.controller;
 
 import com.bolsotranquilo.app.model.Categoria;
 import com.bolsotranquilo.app.model.enums.NaturezaCategoria;
-import com.bolsotranquilo.app.model.enums.Papel;
 import com.bolsotranquilo.app.service.CategoriaService;
 import com.bolsotranquilo.app.web.dto.CategoriaDto;
-import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -23,6 +22,7 @@ import com.bolsotranquilo.app.web.PaginationSupport;
 
 @Controller
 @RequestMapping("/categorias")
+@PreAuthorize("hasRole('ADMINISTRADOR')")
 public class CategoriaController {
 
     private final CategoriaService categoriaService;
@@ -34,11 +34,7 @@ public class CategoriaController {
     @GetMapping
     public String listar(@RequestParam(defaultValue = "0") int page,
                          @RequestParam(defaultValue = "10") int size,
-                         Model model,
-                         HttpSession session) {
-        if (!isAdministrador(session)) {
-            return minhasContas(session);
-        }
+                         Model model) {
         var pageable = PaginationSupport.pageable(page, size,
                 Sort.by(Sort.Order.asc("natureza"), Sort.Order.asc("ordem"), Sort.Order.asc("id")));
         var pagina = categoriaService.listarTodas(pageable);
@@ -48,19 +44,13 @@ public class CategoriaController {
     }
 
     @GetMapping("/nova")
-    public String nova(Model model, HttpSession session) {
-        if (!isAdministrador(session)) {
-            return minhasContas(session);
-        }
+    public String nova(Model model) {
         prepararFormulario(model, new CategoriaDto());
         return "categoria/form";
     }
 
     @GetMapping("/{id}/editar")
-    public String editar(@PathVariable Long id, Model model, HttpSession session) {
-        if (!isAdministrador(session)) {
-            return minhasContas(session);
-        }
+    public String editar(@PathVariable Long id, Model model) {
         Categoria categoria = categoriaService.buscarPorId(id);
         CategoriaDto dto = new CategoriaDto();
         dto.setNome(categoria.getNome());
@@ -76,11 +66,7 @@ public class CategoriaController {
     public String salvar(@Valid @ModelAttribute("categoria") CategoriaDto dto,
                          BindingResult bindingResult,
                          Model model,
-                         RedirectAttributes redirectAttributes,
-                         HttpSession session) {
-        if (!isAdministrador(session)) {
-            return minhasContas(session);
-        }
+                         RedirectAttributes redirectAttributes) {
         if (bindingResult.hasErrors()) {
             prepararFormulario(model, dto);
             return "categoria/form";
@@ -95,11 +81,7 @@ public class CategoriaController {
                             @Valid @ModelAttribute("categoria") CategoriaDto dto,
                             BindingResult bindingResult,
                             Model model,
-                            RedirectAttributes redirectAttributes,
-                            HttpSession session) {
-        if (!isAdministrador(session)) {
-            return minhasContas(session);
-        }
+                            RedirectAttributes redirectAttributes) {
         if (bindingResult.hasErrors()) {
             model.addAttribute("categoriaId", id);
             prepararFormulario(model, dto);
@@ -124,11 +106,4 @@ public class CategoriaController {
         return categoria;
     }
 
-    private boolean isAdministrador(HttpSession session) {
-        return Papel.ADMINISTRADOR.equals(session.getAttribute("papel"));
-    }
-
-    private String minhasContas(HttpSession session) {
-        return "redirect:/correntistas/" + session.getAttribute("correntistaId") + "/contas";
-    }
 }

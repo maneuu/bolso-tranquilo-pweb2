@@ -5,18 +5,18 @@
 <section class="max-w-sm mx-auto mt-16">
     <h1 class="text-2xl font-semibold mb-6 text-center">Entrar no BolsoTranquilo</h1>
 
-    <form th:action="@{/login}" th:object="${loginForm}" method="post" class="bg-slate-50 border border-slate-400 p-6 space-y-4">
+    <form th:action="@{/login}" method="post" class="bg-slate-50 border border-slate-400 p-6 space-y-4">
+        <p th:if="${param.error}" class="text-sm text-red-600">Login ou senha inválidos, ou acesso bloqueado.</p>
+        <p th:if="${param.logout}" class="text-sm text-emerald-700">Você saiu da sua conta.</p>
         <div>
             <label class="block text-sm font-medium text-slate-700 mb-1">Login</label>
-            <input type="text" th:field="*{login}" required autofocus
+            <input type="text" name="login" required autofocus
                    class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400">
-            <p class="text-sm text-red-600" th:errors="*{login}"></p>
         </div>
         <div>
             <label class="block text-sm font-medium text-slate-700 mb-1">Senha</label>
             <input type="password" name="senha" required
                    class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400">
-            <p class="text-sm text-red-600" th:errors="*{senha}"></p>
         </div>
         <button type="submit" class="inline-flex w-full items-center justify-center gap-2 rounded-md bg-slate-900 text-white text-sm px-4 py-2 hover:bg-slate-700">
             <i data-lucide="log-in" class="h-4 w-4" aria-hidden="true"></i>

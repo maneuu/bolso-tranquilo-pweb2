@@ -2,33 +2,37 @@ package com.bolsotranquilo.app.controller;
 
 import java.time.Year;
 
-import com.bolsotranquilo.app.model.enums.Papel;
 import com.bolsotranquilo.app.service.ContaService;
 import com.bolsotranquilo.app.service.OrcamentoService;
-import jakarta.servlet.http.HttpSession;
+import com.bolsotranquilo.app.security.UsuarioAutenticado;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.security.core.Authentication;
 
 @Controller
 public class OrcamentoController {
 
     private final OrcamentoService orcamentoService;
     private final ContaService contaService;
+    private final UsuarioAutenticado usuarioAutenticado;
 
-    public OrcamentoController(OrcamentoService orcamentoService, ContaService contaService) {
+    public OrcamentoController(OrcamentoService orcamentoService,
+                               ContaService contaService,
+                               UsuarioAutenticado usuarioAutenticado) {
         this.orcamentoService = orcamentoService;
         this.contaService = contaService;
+        this.usuarioAutenticado = usuarioAutenticado;
     }
 
     @GetMapping("/contas/{contaId}/orcamento")
     public String consultar(@PathVariable Long contaId,
                             @RequestParam(required = false) Integer ano,
                             Model model,
-                            HttpSession session) {
-        if (!podeAcessar(contaId, session)) {
+                            Authentication authentication) {
+        if (!podeAcessar(contaId, authentication)) {
             return "redirect:/";
         }
         int anoSelecionado = validarAno(ano);
@@ -43,8 +47,8 @@ public class OrcamentoController {
     public String grafico(@PathVariable Long contaId,
                           @RequestParam(required = false) Integer ano,
                           Model model,
-                          HttpSession session) {
-        if (!podeAcessar(contaId, session)) {
+                          Authentication authentication) {
+        if (!podeAcessar(contaId, authentication)) {
             return "redirect:/";
         }
         int anoSelecionado = validarAno(ano);
@@ -63,10 +67,10 @@ public class OrcamentoController {
         return selecionado;
     }
 
-    private boolean podeAcessar(Long contaId, HttpSession session) {
-        return Papel.ADMINISTRADOR.equals(session.getAttribute("papel"))
+    private boolean podeAcessar(Long contaId, Authentication authentication) {
+        return usuarioAutenticado.isAdministrador(authentication)
                 || contaService.buscarPorId(contaId).getCorrentista().getId()
-                        .equals(session.getAttribute("correntistaId"));
+                        .equals(usuarioAutenticado.getId(authentication));
     }
 
     private String[] nomesMeses() {

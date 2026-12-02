@@ -5,6 +5,7 @@ import java.util.NoSuchElementException;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.bolsotranquilo.app.model.Correntista;
@@ -15,16 +16,24 @@ import com.bolsotranquilo.app.repository.CorrentistaRepository;
 public class CorrentistaService {
 
     private final CorrentistaRepository correntistaRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public CorrentistaService(CorrentistaRepository correntistaRepository) {
+    public CorrentistaService(CorrentistaRepository correntistaRepository, PasswordEncoder passwordEncoder) {
         this.correntistaRepository = correntistaRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     public Correntista cadastrar(Correntista correntista) {
         correntistaRepository.findByLoginIgnoreCase(correntista.getLogin()).ifPresent(existente -> {
             throw new IllegalArgumentException("Já existe um correntista com esse login.");
         });
+        correntista.setSenha(passwordEncoder.encode(correntista.getSenha()));
         return correntistaRepository.save(correntista);
+    }
+
+    public Correntista buscarPorLogin(String login) {
+        return correntistaRepository.findByLoginIgnoreCase(login)
+                .orElseThrow(() -> new NoSuchElementException("Correntista não encontrado: " + login));
     }
 
     public List<Correntista> listarTodos() {

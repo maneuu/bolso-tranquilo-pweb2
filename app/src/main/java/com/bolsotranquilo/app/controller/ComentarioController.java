@@ -8,23 +8,27 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.bolsotranquilo.app.model.Comentario;
 import com.bolsotranquilo.app.model.Transacao;
-import com.bolsotranquilo.app.model.enums.Papel;
 import com.bolsotranquilo.app.service.ComentarioService;
 import com.bolsotranquilo.app.service.TransacaoService;
+import com.bolsotranquilo.app.security.UsuarioAutenticado;
 import com.bolsotranquilo.app.web.dto.ComentarioDto;
-import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import org.springframework.validation.BindingResult;
+import org.springframework.security.core.Authentication;
 
 @Controller
 public class ComentarioController {
 
     private final ComentarioService comentarioService;
     private final TransacaoService transacaoService;
+    private final UsuarioAutenticado usuarioAutenticado;
 
-    public ComentarioController(ComentarioService comentarioService, TransacaoService transacaoService) {
+    public ComentarioController(ComentarioService comentarioService,
+                                TransacaoService transacaoService,
+                                UsuarioAutenticado usuarioAutenticado) {
         this.comentarioService = comentarioService;
         this.transacaoService = transacaoService;
+        this.usuarioAutenticado = usuarioAutenticado;
     }
 
     // UC05 - Correntista adiciona comentário a uma transação
@@ -33,9 +37,9 @@ public class ComentarioController {
                              @Valid @ModelAttribute("comentario") ComentarioDto dto,
                              BindingResult bindingResult,
                              RedirectAttributes redirectAttributes,
-                             HttpSession session) {
+                             Authentication authentication) {
         Transacao transacao = transacaoService.buscarPorId(transacaoId);
-        if (!podeAcessar(transacao, session)) {
+        if (!podeAcessar(transacao, authentication)) {
             return "redirect:/";
         }
         if (bindingResult.hasErrors()) {
@@ -58,9 +62,9 @@ public class ComentarioController {
                           @Valid @ModelAttribute("comentario") ComentarioDto dto,
                           BindingResult bindingResult,
                           RedirectAttributes redirectAttributes,
-                          HttpSession session) {
+                          Authentication authentication) {
         Comentario comentario = comentarioService.buscarPorId(comentarioId);
-        if (!podeAcessar(comentario.getTransacao(), session)) {
+        if (!podeAcessar(comentario.getTransacao(), authentication)) {
             return "redirect:/";
         }
         if (bindingResult.hasErrors()) {
@@ -81,9 +85,9 @@ public class ComentarioController {
     @PostMapping("/comentarios/{comentarioId}/excluir")
     public String excluir(@PathVariable Long comentarioId,
                           RedirectAttributes redirectAttributes,
-                          HttpSession session) {
+                          Authentication authentication) {
         Comentario comentario = comentarioService.buscarPorId(comentarioId);
-        if (!podeAcessar(comentario.getTransacao(), session)) {
+        if (!podeAcessar(comentario.getTransacao(), authentication)) {
             return "redirect:/";
         }
         Long transacaoId = comentario.getTransacao().getId();
@@ -92,9 +96,9 @@ public class ComentarioController {
         return "redirect:/transacoes/" + transacaoId;
     }
 
-    private boolean podeAcessar(Transacao transacao, HttpSession session) {
-        return Papel.ADMINISTRADOR.equals(session.getAttribute("papel"))
+    private boolean podeAcessar(Transacao transacao, Authentication authentication) {
+        return usuarioAutenticado.isAdministrador(authentication)
                 || transacao.getConta().getCorrentista().getId()
-                        .equals(session.getAttribute("correntistaId"));
+                        .equals(usuarioAutenticado.getId(authentication));
     }
 }

@@ -7,16 +7,16 @@ import com.bolsotranquilo.app.model.Conta;
 import com.bolsotranquilo.app.model.Categoria;
 import com.bolsotranquilo.app.model.Correntista;
 import com.bolsotranquilo.app.model.Transacao;
-import com.bolsotranquilo.app.model.enums.Papel;
 import com.bolsotranquilo.app.service.CategoriaService;
 import com.bolsotranquilo.app.service.ComentarioService;
 import com.bolsotranquilo.app.service.ContaService;
 import com.bolsotranquilo.app.service.TransacaoService;
+import com.bolsotranquilo.app.security.UsuarioAutenticado;
 import com.bolsotranquilo.app.web.dto.TransacaoDto;
 import org.junit.jupiter.api.Test;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.mock.web.MockHttpSession;
+import org.springframework.security.core.Authentication;
 import org.springframework.ui.ExtendedModelMap;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -42,13 +42,12 @@ class TransacaoControllerTest {
                 eq(12L), eq(inicio), eq(fim), any(Pageable.class)))
                 .thenReturn(Page.empty());
         when(transacaoService.calcularSaldoPorContaEPeriodo(12L, inicio, fim)).thenReturn(BigDecimal.ZERO);
+        UsuarioAutenticado usuarioAutenticado = usuarioAutenticado();
         TransacaoController controller = new TransacaoController(
-                transacaoService, contaService, mock(CategoriaService.class), mock(ComentarioService.class));
-        MockHttpSession session = new MockHttpSession();
-        session.setAttribute("correntistaId", 34L);
-        session.setAttribute("papel", Papel.CORRENTISTA);
+                transacaoService, contaService, mock(CategoriaService.class),
+                mock(ComentarioService.class), usuarioAutenticado);
 
-        String view = controller.listar(12L, null, null, 0, 10, new ExtendedModelMap(), session);
+        String view = controller.listar(12L, null, null, 0, 10, new ExtendedModelMap(), authentication());
 
         assertEquals("transacao/lista", view);
         verify(transacaoService).listarPorContaEPeriodo(eq(12L), eq(inicio), eq(fim), any(Pageable.class));
@@ -59,16 +58,14 @@ class TransacaoControllerTest {
     void rejectsAnInvalidDateRange() {
         ContaService contaService = mock(ContaService.class);
         when(contaService.buscarPorId(12L)).thenReturn(conta(12L, 34L));
+        UsuarioAutenticado usuarioAutenticado = usuarioAutenticado();
         TransacaoController controller = new TransacaoController(
                 mock(TransacaoService.class), contaService,
-                mock(CategoriaService.class), mock(ComentarioService.class));
-        MockHttpSession session = new MockHttpSession();
-        session.setAttribute("correntistaId", 34L);
-        session.setAttribute("papel", Papel.CORRENTISTA);
+                mock(CategoriaService.class), mock(ComentarioService.class), usuarioAutenticado);
 
         assertThrows(IllegalArgumentException.class,
                 () -> controller.listar(12L, LocalDate.of(2026, 2, 1),
-                        LocalDate.of(2026, 1, 1), 0, 10, new ExtendedModelMap(), session));
+                        LocalDate.of(2026, 1, 1), 0, 10, new ExtendedModelMap(), authentication()));
     }
 
     @Test
@@ -85,15 +82,25 @@ class TransacaoControllerTest {
         categoria.setId(3L);
         transacao.setCategoria(categoria);
         when(transacaoService.buscarPorId(5L)).thenReturn(transacao);
+        UsuarioAutenticado usuarioAutenticado = usuarioAutenticado();
         TransacaoController controller = new TransacaoController(
-                transacaoService, contaService, mock(CategoriaService.class), mock(ComentarioService.class));
-        MockHttpSession session = new MockHttpSession();
-        session.setAttribute("correntistaId", 34L);
-        session.setAttribute("papel", Papel.CORRENTISTA);
+                transacaoService, contaService, mock(CategoriaService.class),
+                mock(ComentarioService.class), usuarioAutenticado);
         ExtendedModelMap model = new ExtendedModelMap();
 
-        assertEquals("transacao/form", controller.editar(5L, model, session));
+        assertEquals("transacao/form", controller.editar(5L, model, authentication()));
         assertEquals(data, ((TransacaoDto) model.getAttribute("transacao")).getData());
+    }
+
+    private UsuarioAutenticado usuarioAutenticado() {
+        UsuarioAutenticado usuarioAutenticado = mock(UsuarioAutenticado.class);
+        when(usuarioAutenticado.isAdministrador(any(Authentication.class))).thenReturn(false);
+        when(usuarioAutenticado.getId(any(Authentication.class))).thenReturn(34L);
+        return usuarioAutenticado;
+    }
+
+    private Authentication authentication() {
+        return mock(Authentication.class);
     }
 
     private Conta conta(Long contaId, Long correntistaId) {

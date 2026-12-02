@@ -12,15 +12,15 @@ import org.springframework.validation.BindingResult;
 import org.springframework.data.domain.Sort;
 
 import com.bolsotranquilo.app.model.Conta;
-import com.bolsotranquilo.app.model.enums.Papel;
 import com.bolsotranquilo.app.model.enums.TipoConta;
 import com.bolsotranquilo.app.service.ContaService;
+import com.bolsotranquilo.app.security.UsuarioAutenticado;
 import com.bolsotranquilo.app.web.PaginationSupport;
 import com.bolsotranquilo.app.web.dto.ContaDto;
 
-import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.security.core.Authentication;
 
 @Controller
 @RequestMapping("/correntistas/{correntistaId}/contas")
@@ -28,9 +28,11 @@ public class ContaController {
 
     
     private final ContaService contaService;
+    private final UsuarioAutenticado usuarioAutenticado;
 
-    public ContaController(ContaService contaService) {
+    public ContaController(ContaService contaService, UsuarioAutenticado usuarioAutenticado) {
         this.contaService = contaService;
+        this.usuarioAutenticado = usuarioAutenticado;
     }
 
     // UC02 - Correntista acessar contas
@@ -39,9 +41,9 @@ public class ContaController {
                          @RequestParam(defaultValue = "0") int page,
                          @RequestParam(defaultValue = "10") int size,
                          Model model,
-                         HttpSession session) {
-        if (!podeAcessar(correntistaId, session)) {
-            return minhasContas(session);
+                         Authentication authentication) {
+        if (!podeAcessar(correntistaId, authentication)) {
+            return minhasContas(authentication);
         }
         var pageable = PaginationSupport.pageable(page, size,
                 Sort.by(Sort.Order.asc("numero"), Sort.Order.asc("id")));
@@ -53,9 +55,9 @@ public class ContaController {
     }
 
     @GetMapping("/novo")
-    public String novo(@PathVariable Long correntistaId, Model model, HttpSession session) {
-        if (!podeAcessar(correntistaId, session)) {
-            return minhasContas(session);
+    public String novo(@PathVariable Long correntistaId, Model model, Authentication authentication) {
+        if (!podeAcessar(correntistaId, authentication)) {
+            return minhasContas(authentication);
         }
         model.addAttribute("conta", new ContaDto());
         model.addAttribute("tipos", TipoConta.values());
@@ -70,9 +72,9 @@ public class ContaController {
                           BindingResult bindingResult,
                           Model model,
                           RedirectAttributes redirectAttributes,
-                          HttpSession session) {
-        if (!podeAcessar(correntistaId, session)) {
-            return minhasContas(session);
+                          Authentication authentication) {
+        if (!podeAcessar(correntistaId, authentication)) {
+            return minhasContas(authentication);
         }
         if (bindingResult.hasErrors()) {
             model.addAttribute("tipos", TipoConta.values());
@@ -97,12 +99,12 @@ public class ContaController {
     public String excluir(@PathVariable Long correntistaId,
                           @PathVariable Long contaId,
                           RedirectAttributes redirectAttributes,
-                          HttpSession session) {
-        if (!podeAcessar(correntistaId, session)) {
-            return minhasContas(session);
+                          Authentication authentication) {
+        if (!podeAcessar(correntistaId, authentication)) {
+            return minhasContas(authentication);
         }
         if (!contaService.buscarPorId(contaId).getCorrentista().getId().equals(correntistaId)) {
-            return minhasContas(session);
+            return minhasContas(authentication);
         }
         contaService.excluir(contaId);
         redirectAttributes.addFlashAttribute("sucesso", "Conta excluída com sucesso.");
@@ -110,12 +112,12 @@ public class ContaController {
     }
 
     // Admin vê contas de qualquer um; correntista só as próprias
-    private boolean podeAcessar(Long correntistaId, HttpSession session) {
-        return Papel.ADMINISTRADOR.equals(session.getAttribute("papel"))
-                || correntistaId.equals(session.getAttribute("correntistaId"));
+    private boolean podeAcessar(Long correntistaId, Authentication authentication) {
+        return usuarioAutenticado.isAdministrador(authentication)
+                || correntistaId.equals(usuarioAutenticado.getId(authentication));
     }
 
-    private String minhasContas(HttpSession session) {
-        return "redirect:/correntistas/" + session.getAttribute("correntistaId") + "/contas";
+    private String minhasContas(Authentication authentication) {
+        return "redirect:/correntistas/" + usuarioAutenticado.getId(authentication) + "/contas";
     }
 }
