@@ -36,15 +36,29 @@ public interface TransacaoRepository extends JpaRepository<Transacao, Long> {
                                                  LocalDate dataFim,
                                                  Pageable pageable);
 
-    @Query("""
+    String SALDO_POR_CONTA = """
             select coalesce(sum(case when t.movimento = :credito then t.valor else -t.valor end), 0)
             from Transacao t
             where t.conta.id = :contaId
-              and (:dataInicio is null or t.data >= :dataInicio)
-              and (:dataFim is null or t.data <= :dataFim)
-            """)
-    BigDecimal calcularSaldoPorContaEPeriodo(@Param("contaId") Long contaId,
-                                             @Param("dataInicio") LocalDate dataInicio,
-                                             @Param("dataFim") LocalDate dataFim,
-                                             @Param("credito") Movimento credito);
+            """;
+
+    @Query(SALDO_POR_CONTA)
+    BigDecimal calcularSaldoPorConta(@Param("contaId") Long contaId,
+                                     @Param("credito") Movimento credito);
+
+    @Query(SALDO_POR_CONTA + " and t.data >= :dataInicio")
+    BigDecimal calcularSaldoDesde(@Param("contaId") Long contaId,
+                                  @Param("dataInicio") LocalDate dataInicio,
+                                  @Param("credito") Movimento credito);
+
+    @Query(SALDO_POR_CONTA + " and t.data <= :dataFim")
+    BigDecimal calcularSaldoAte(@Param("contaId") Long contaId,
+                                @Param("dataFim") LocalDate dataFim,
+                                @Param("credito") Movimento credito);
+
+    @Query(SALDO_POR_CONTA + " and t.data between :dataInicio and :dataFim")
+    BigDecimal calcularSaldoEntre(@Param("contaId") Long contaId,
+                                  @Param("dataInicio") LocalDate dataInicio,
+                                  @Param("dataFim") LocalDate dataFim,
+                                  @Param("credito") Movimento credito);
 }

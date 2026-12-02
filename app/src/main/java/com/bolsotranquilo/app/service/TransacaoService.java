@@ -90,7 +90,16 @@ public class TransacaoService {
     }
 
     public BigDecimal calcularSaldoPorContaEPeriodo(Long contaId, LocalDate dataInicio, LocalDate dataFim) {
-        return transacaoRepository.calcularSaldoPorContaEPeriodo(
+        if (dataInicio == null && dataFim == null) {
+            return transacaoRepository.calcularSaldoPorConta(contaId, Movimento.CREDITO);
+        }
+        if (dataInicio == null) {
+            return transacaoRepository.calcularSaldoAte(contaId, dataFim, Movimento.CREDITO);
+        }
+        if (dataFim == null) {
+            return transacaoRepository.calcularSaldoDesde(contaId, dataInicio, Movimento.CREDITO);
+        }
+        return transacaoRepository.calcularSaldoEntre(
                 contaId, dataInicio, dataFim, Movimento.CREDITO);
     }
 
