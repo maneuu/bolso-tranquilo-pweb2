@@ -4,6 +4,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.validation.BindException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
@@ -43,6 +44,12 @@ public class GlobalExceptionHandler {
     public ModelAndView handleConflict(DataIntegrityViolationException exception) {
         return error(HttpStatus.CONFLICT, "Operação não permitida",
                 "Não foi possível concluir a operação porque os dados estão relacionados a outros registros.");
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ModelAndView handleAccessDenied() {
+        return error(HttpStatus.FORBIDDEN, "Acesso negado",
+                "Você não tem permissão para acessar esta página.");
     }
 
     @ExceptionHandler(Exception.class)
